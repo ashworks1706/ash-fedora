@@ -41,6 +41,9 @@ copy "$CFG/hypr"                         config/hypr
 copy "$CFG/quickshell"                   config/quickshell
 copy "$CFG/illogical-impulse/config.json" config/illogical-impulse/config.json  # never google-calendar/
 copy "$CFG/kitty/kitty.conf"             config/kitty/kitty.conf
+for theme in current-theme dark-theme.auto light-theme.auto no-preference-theme.auto; do  # light/dark follow the desktop
+  copy "$CFG/kitty/$theme.conf"         "config/kitty/$theme.conf"
+done
 copy "$CFG/fish/conf.d/hyprland-autostart.fish" config/fish/conf.d/hyprland-autostart.fish
 copy "$CFG/fish/conf.d/llm-keys.fish"          config/fish/conf.d/llm-keys.fish
 copy "$CFG/opencode/opencode.json"         config/opencode/opencode.json   # key comes from ~/.config/llm/asu-air.env
@@ -51,11 +54,12 @@ for skill in home/.claude/skills/*/; do   # only skills the repo already ships
 done
 
 echo "[2/4] Remote access (Tailscale, Sunshine, code-server, dashboard)"
-for unit in tmux moonlight-web dashboard-api taildrop-receive internal-mic-quality web-terminal llama-swap ntfy gdrive-mount tailnet-ports claude-remote; do
+for unit in tmux moonlight-web dashboard-api taildrop-receive internal-mic-quality web-terminal web-terminal-theme llama-swap ntfy gdrive-mount tailnet-ports claude-remote; do
   copy "$CFG/systemd/user/$unit.service" "config/systemd/user/$unit.service"
 done
 copy "$CFG/systemd/user/code-server.service.d/priority.conf" config/systemd/user/code-server.service.d/priority.conf
 copy "$CFG/systemd/user/code-server.service.d/python-tools.conf" config/systemd/user/code-server.service.d/python-tools.conf
+copy "$CFG/containers/systemd/excalidraw.container" config/containers/systemd/excalidraw.container
 copy "$CFG/ntfy/server.yml"              config/ntfy/server.yml          # not ntfy/env or client.env (secrets)
 copy "$CFG/llm/llama-swap.yaml"           config/llm/llama-swap.yaml      # not llm/env (API key)
 copy "$CFG/sunshine/sunshine.conf"       config/sunshine/sunshine.conf   # not sunshine_state.json (credentials, pairings)

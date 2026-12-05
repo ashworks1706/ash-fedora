@@ -23,6 +23,7 @@ Pair Moonlight (iPhone app) and Moonlight Web once via Sunshine's web UI at
 | `https://<host>.ts.net:8444` | VS Code in the browser (code-server) |
 | `https://<host>.ts.net:10000` | Full desktop in the browser (Moonlight Web) |
 | `https://<host>.ts.net:8445` | Terminal in the browser (ttyd → your tmux sessions) |
+| `https://<host>.ts.net:8448` | [Excalidraw](#excalidraw) whiteboard |
 | `https://<host>.ts.net:PORT` | Any server you run on the laptop on localhost (`npm run dev`, a Python app), forwarded automatically |
 | Moonlight app → `<host>` | Full desktop, lowest latency |
 | `ssh -t <user>@<host> t` | Pick a tmux session (same ones as on the laptop) |
@@ -44,7 +45,9 @@ Pair Moonlight (iPhone app) and Moonlight Web once via Sunshine's web UI at
 
 `https://<host>.ts.net:8445` runs `t`, so it opens the same tmux sessions as kitty and SSH.
 
-- Font and colors match kitty (JetBrains Mono Nerd Font, served by the page).
+- Font and colors match kitty (JetBrains Mono Nerd Font, served by the page). Colors follow the
+  desktop's light/dark setting: `web-terminal-theme.service` restarts ttyd when it changes, and the
+  page reconnects to the same tmux session.
 - **Images:** paste (Cmd+V) or drop an image; it is saved on the laptop and its path is
   typed in. Claude Code attaches an image when you paste its path. Saved under
   `~/.cache/web-paste/`, private, deleted after 7 days.
@@ -145,6 +148,16 @@ tailnet-only addresses. Claude Code on the laptop already has the `tailscale` CL
   identity (from `tailscale serve`) and only whitelisted start/stop actions.
 - **Power:** lid closed on AC stays awake; on battery it suspends as usual.
 
+## Excalidraw
+
+`https://<host>.ts.net:8448` is the official Excalidraw app, run by podman from
+`~/.config/containers/systemd/excalidraw.container` (a quadlet: systemd generates
+`excalidraw.service`, which starts at boot). The open drawing is kept in each browser.
+To keep drawings, use **Save to…** to save `.excalidraw` files; in Chrome or Edge, **Open**
+a file and later saves go back into it. Put the files in a synced folder to use them on
+other devices. The image comes from `mirror.gcr.io`; update it with
+`podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw`.
+
 ## Ports
 
 | Port | Bound to | Exposed as |
@@ -153,6 +166,7 @@ tailnet-only addresses. Claude Code on the laptop already has the `tailscale` CL
 | 8090 | Moonlight Web | `:10000` (tailnet) |
 | 7681 | ttyd | `:8445` (tailnet) |
 | 2586 | ntfy (notifications) | `:8447` (tailnet, login required) |
+| 8097 | Excalidraw (podman) | `:8448` (tailnet) |
 | 8100 | llama-swap (local AI) | `:8100` (tailnet, API key required) |
 | 8095 | dashboard API | `/api` on `:443` and `:8445` (tailnet) |
 | 47984–48010 | Sunshine | Tailscale interface only (firewall) |

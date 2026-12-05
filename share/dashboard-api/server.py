@@ -125,6 +125,8 @@ SERVICES = {
                  "desc": "Hermes agent (Discord bot); local fallback runs on the model server"},
     "ntfy":     {**unit("ntfy.service"), "name": "Notifications", "port": 8447, "local": 2586,
                  "desc": "ntfy: pushes alerts and notify messages to your phone and browsers"},
+    "excalidraw": {**unit("excalidraw.service"), "name": "Excalidraw", "port": 8448, "local": 8097,
+                 "desc": "Whiteboard; drawings stay in your browser, save .excalidraw files to keep them"},
     "drive":    {**unit("gdrive-mount.service"), "name": "Google Drive", "port": None, "local": None,
                  "desc": "rclone mount of your Google Drive at ~/GoogleDrive"},
     "claude":   {**unit("claude-remote.service"), "name": "Claude Code", "port": None, "local": None,

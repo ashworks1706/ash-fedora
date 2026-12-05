@@ -35,6 +35,11 @@ backup_file() {
 # Files installed outside the three config trees: repo path -> destination.
 declare -A FILES=(
   [config/kitty/kitty.conf]="$XDG_CONFIG_HOME/kitty/kitty.conf"
+  [config/kitty/current-theme.conf]="$XDG_CONFIG_HOME/kitty/current-theme.conf"
+  [config/kitty/dark-theme.auto.conf]="$XDG_CONFIG_HOME/kitty/dark-theme.auto.conf"
+  [config/kitty/light-theme.auto.conf]="$XDG_CONFIG_HOME/kitty/light-theme.auto.conf"
+  [config/kitty/no-preference-theme.auto.conf]="$XDG_CONFIG_HOME/kitty/no-preference-theme.auto.conf"
+  [config/containers/systemd/excalidraw.container]="$XDG_CONFIG_HOME/containers/systemd/excalidraw.container"
   [config/fish/conf.d/hyprland-autostart.fish]="$XDG_CONFIG_HOME/fish/conf.d/hyprland-autostart.fish"
   [config/fish/conf.d/llm-keys.fish]="$XDG_CONFIG_HOME/fish/conf.d/llm-keys.fish"
   [config/opencode/opencode.json]="$XDG_CONFIG_HOME/opencode/opencode.json"

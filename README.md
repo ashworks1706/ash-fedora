@@ -13,8 +13,8 @@ remote-access packages are separate, opt-in steps.
 | Area | Highlights |
 |---|---|
 | **Desktop** | Hyprland + [Quickshell `ii`](config/quickshell) bar and widgets, cheatsheet on `Super+/`, custom keybinds |
-| **Terminal** | kitty + tmux: every window is a tmux session that survives closing kitty, SSH drops and reboots |
-| **Remote access** | Over Tailscale, from anywhere: VS Code, a terminal and the full desktop **in the browser**, Moonlight streaming, SSH, file sending, public demo links. [Guide](docs/REMOTE.md) |
+| **Terminal** | kitty + tmux: every window is a tmux session that survives closing kitty, SSH drops and reboots. kitty and the web terminal follow the desktop's light/dark setting |
+| **Remote access** | Over Tailscale, from anywhere: VS Code, a terminal, an Excalidraw whiteboard and the full desktop **in the browser**, Moonlight streaming, SSH, file sending, public demo links. [Guide](docs/REMOTE.md) |
 | **Local AI** | One OpenAI-compatible endpoint (llama-swap + llama.cpp with CUDA) for chat, your projects and Hermes; models swap and unload automatically. [Guide](docs/AI.md) |
 | **Notifications** | Self-hosted ntfy pushes alerts to your phone and browsers: unplugged, crashes, disk, heat, SSH logins, file arrivals, plus `notify` for your own jobs. [Guide](docs/NOTIFY.md) |
 | **Dashboard** | A Next.js home page for the machine: services with start/stop, live CPU/GPU/memory/network/thermal graphs, processes, sessions, devices. [Details](dashboard/README.md) |
@@ -54,6 +54,7 @@ config/              → ~/.config
   illogical-impulse/   ii options (config.json only; credentials stay local)
   kitty/  fish/        terminal and login-shell snippets
   systemd/user/        user services: tmux, dashboard API, web terminal, Moonlight Web, Taildrop, llama-swap
+  containers/systemd/  podman quadlets: Excalidraw
   llm/                 llama-swap model config (API key stays in ~/.config/llm/env)
   ntfy/                notification server config (secrets stay in ~/.config/ntfy/)
   sunshine/            stream host settings (AMD VAAPI encoder)
