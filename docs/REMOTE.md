@@ -106,7 +106,7 @@ Django, Jupyter) work without changes.
 Anything on the laptop that opens a web page (`gh auth login`, `gcloud auth login`, OAuth in
 your projects) goes through `open-url`. When the screen is locked, which happens after 5
 idle minutes, or the command runs over SSH, the page isn't opened on the laptop. Instead it
-arrives as an ntfy notification and in **Links** on the dashboard; open it on your Mac and sign in.
+appears in **Links** on the dashboard; open it on your Mac and sign in.
 
 If the login then ends on a `http://localhost:PORT/...` page that won't load (on the Mac,
 localhost is the Mac), copy that address into **Links → Finish**: the laptop opens it and
@@ -165,7 +165,6 @@ other devices. The image comes from `mirror.gcr.io`; update it with
 | 8080 | code-server | `:8444` (tailnet) |
 | 8090 | Moonlight Web | `:10000` (tailnet) |
 | 7681 | ttyd | `:8445` (tailnet) |
-| 2586 | ntfy (notifications) | `:8447` (tailnet, login required) |
 | 8097 | Excalidraw (podman) | `:8448` (tailnet) |
 | 8100 | llama-swap (local AI) | `:8100` (tailnet, API key required) |
 | 8095 | dashboard API | `/api` on `:443` and `:8445` (tailnet) |

@@ -47,7 +47,6 @@ declare -A FILES=(
   [home/.claude/CLAUDE.md]="$HOME/.claude/CLAUDE.md"
   [config/systemd/user/code-server.service.d/priority.conf]="$XDG_CONFIG_HOME/systemd/user/code-server.service.d/priority.conf"
   [config/systemd/user/code-server.service.d/python-tools.conf]="$XDG_CONFIG_HOME/systemd/user/code-server.service.d/python-tools.conf"
-  [config/ntfy/server.yml]="$XDG_CONFIG_HOME/ntfy/server.yml"
   [config/llm/llama-swap.yaml]="$XDG_CONFIG_HOME/llm/llama-swap.yaml"
   [config/sunshine/sunshine.conf]="$XDG_CONFIG_HOME/sunshine/sunshine.conf"
   [config/sunshine/apps.json]="$XDG_CONFIG_HOME/sunshine/apps.json"

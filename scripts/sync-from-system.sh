@@ -54,13 +54,12 @@ for skill in home/.claude/skills/*/; do   # only skills the repo already ships
 done
 
 echo "[2/4] Remote access (Tailscale, Sunshine, code-server, dashboard)"
-for unit in tmux moonlight-web dashboard-api taildrop-receive internal-mic-quality web-terminal web-terminal-theme llama-swap ntfy gdrive-mount tailnet-ports claude-remote; do
+for unit in tmux moonlight-web dashboard-api taildrop-receive internal-mic-quality web-terminal web-terminal-theme llama-swap gdrive-mount tailnet-ports claude-remote; do
   copy "$CFG/systemd/user/$unit.service" "config/systemd/user/$unit.service"
 done
 copy "$CFG/systemd/user/code-server.service.d/priority.conf" config/systemd/user/code-server.service.d/priority.conf
 copy "$CFG/systemd/user/code-server.service.d/python-tools.conf" config/systemd/user/code-server.service.d/python-tools.conf
 copy "$CFG/containers/systemd/excalidraw.container" config/containers/systemd/excalidraw.container
-copy "$CFG/ntfy/server.yml"              config/ntfy/server.yml          # not ntfy/env or client.env (secrets)
 copy "$CFG/llm/llama-swap.yaml"           config/llm/llama-swap.yaml      # not llm/env (API key)
 copy "$CFG/sunshine/sunshine.conf"       config/sunshine/sunshine.conf   # not sunshine_state.json (credentials, pairings)
 copy "$CFG/sunshine/apps.json"           config/sunshine/apps.json
@@ -71,7 +70,7 @@ done
 copy "$HOME/.local/share/applications/open-url.desktop" share/applications/open-url.desktop
 copy "$HOME/.local/share/code-server/Machine/settings.json" share/code-server/Machine/settings.json
 # code-server's config.yaml holds the password: only a template lives in the repo.
-for bin in start-hyprland kitty-tmux t tmux-server-start demo remote-off remote-on internal-mic-quality notify \
+for bin in start-hyprland kitty-tmux t tmux-server-start demo remote-off remote-on internal-mic-quality \
            sunshine-run asu-vpn open-url tailnet-ports code-server-python-tools; do
   copy "$HOME/.local/bin/$bin" "local-bin/$bin"
 done

@@ -42,8 +42,6 @@ All endpoints require the Tailscale owner identity that `tailscale serve` adds
 | `GET /api/ai/status` | models, which are loaded, per-model context/slots/speed/tokens served |
 | `POST /api/ai/load/<model>` \| `POST /api/ai/unload` | warm a model up / unload all models |
 | `GET /api/links` \| `POST /api/links/finish` | links `open-url` sent while you were away / open a `http://localhost:PORT/...` login callback from the laptop (`{"url": ...}`, loopback only) |
-| `GET /api/notify` | alert switches, recent notifications (from ntfy), subscribe info |
-| `POST /api/notify/settings` \| `POST /api/notify/test` | toggle alerts (`{"enabled": bool, "events": {key: bool}}`) / send a test |
 | `POST /api/paste-image` | used by the web terminal: saves an image, returns its path |
 
 The NVIDIA GPU is only queried while it is already awake and the dashboard is open:
