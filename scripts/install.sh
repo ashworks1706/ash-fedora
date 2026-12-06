@@ -40,6 +40,9 @@ declare -A FILES=(
   [config/kitty/light-theme.auto.conf]="$XDG_CONFIG_HOME/kitty/light-theme.auto.conf"
   [config/kitty/no-preference-theme.auto.conf]="$XDG_CONFIG_HOME/kitty/no-preference-theme.auto.conf"
   [config/containers/systemd/excalidraw.container]="$XDG_CONFIG_HOME/containers/systemd/excalidraw.container"
+  [config/containers/systemd/box-egress.container]="$XDG_CONFIG_HOME/containers/systemd/box-egress.container"
+  [config/containers/systemd/box-sandbox.network]="$XDG_CONFIG_HOME/containers/systemd/box-sandbox.network"
+  [config/systemd/user/box-reap.timer]="$XDG_CONFIG_HOME/systemd/user/box-reap.timer"
   [config/fish/conf.d/hyprland-autostart.fish]="$XDG_CONFIG_HOME/fish/conf.d/hyprland-autostart.fish"
   [config/fish/conf.d/llm-keys.fish]="$XDG_CONFIG_HOME/fish/conf.d/llm-keys.fish"
   [config/opencode/opencode.json]="$XDG_CONFIG_HOME/opencode/opencode.json"
@@ -60,6 +63,9 @@ declare -A FILES=(
 )
 for module in "$REPO_ROOT"/share/dashboard-api/*.py; do   # the dashboard API: server.py and its modules
   FILES[share/dashboard-api/$(basename "$module")]="$SHARE/dashboard-api/$(basename "$module")"
+done
+for f in "$REPO_ROOT"/share/box/*; do   # box: sandboxes and apps (see share/box/README.md)
+  FILES[share/box/$(basename "$f")]="$SHARE/box/$(basename "$f")"
 done
 for unit in "$REPO_ROOT"/config/systemd/user/*.service; do
   FILES[config/systemd/user/$(basename "$unit")]="$XDG_CONFIG_HOME/systemd/user/$(basename "$unit")"

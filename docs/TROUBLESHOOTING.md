@@ -163,6 +163,13 @@ the normal one (the laptop stays locked).
 Pull from `mirror.gcr.io`: Docker Hub refuses podman here because of an old login in
 `~/.docker/config.json`.
 
+### box: a sandbox or a box app does not work
+
+`~/.local/share/box/README.md` has a table of problems and checks. The two most common:
+an `--internet` sandbox can't reach a site (`journalctl --user -u box-egress -n 20` says why: only
+ports 80 and 443 to public addresses are allowed), and an app does not start (`box logs NAME`).
+`box log` shows what was done, and by whom (`mcp` = an agent).
+
 ### Dashboard says it can't reach the API
 
 `systemctl --user status dashboard-api`; it needs `python3-psutil` and a logged-in

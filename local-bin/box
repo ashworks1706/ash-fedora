@@ -1,0 +1,3 @@
+#!/bin/sh
+# box: sandboxes for agents, and home apps. The code is in ~/.local/share/box/ (see its README.md).
+exec python3 "$HOME/.local/share/box/box.py" "$@"

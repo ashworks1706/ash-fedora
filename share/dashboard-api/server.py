@@ -46,7 +46,7 @@ BIND = ("127.0.0.1", int(os.environ.get("DASHBOARD_API_PORT", "8095")))
 # path -> function that returns the JSON answer
 
 GET_ROUTES = {
-    "/status":     lambda: {name: s["status"]() for name, s in services.SERVICES.items()},
+    "/status":     lambda: {name: s["status"]() for name, s in services.all_services().items()},
     "/info":       info.info,
     "/metrics":    metrics.snapshot,
     "/ai/models":  ai.models,
@@ -64,7 +64,7 @@ STREAM_ROUTES = {
 
 # ---------------------------------------------------------------- POST routes
 # Each takes the request and returns (HTTP status, JSON answer).
-# Also POST /<service>/start|stop for each entry of services.SERVICES (see do_POST).
+# Also POST /<service>/start|stop for each entry of services.all_services() (see do_POST).
 
 def post_links_finish(req):
     return links.finish_callback(str(req.json().get("url", "")))
@@ -239,8 +239,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(502, {"error": str(e)})
         # /<service>/start or /<service>/stop
         parts = [p for p in path.split("/") if p]
-        if len(parts) == 2 and parts[0] in services.SERVICES and parts[1] in ("start", "stop"):
-            service = services.SERVICES[parts[0]]
+        known = services.all_services()
+        if len(parts) == 2 and parts[0] in known and parts[1] in ("start", "stop"):
+            service = known[parts[0]]
             ok = service["act"](parts[1])
             return self.send(200 if ok else 500, {"ok": ok, parts[0]: service["status"]()})
         self.send(404, {"error": "not found"})

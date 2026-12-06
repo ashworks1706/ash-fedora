@@ -34,6 +34,8 @@ systemd --user (starts at boot, because "linger" is on; no login needed)
 ├─ tmux, dashboard-api, web-terminal, web-terminal-theme, tailnet-ports, taildrop-receive,
 │  moonlight-web, code-server, claude-remote, internal-mic-quality, gdrive-mount, llama-swap
 ├─ excalidraw (a podman container, from config/containers/systemd/excalidraw.container)
+├─ box-egress (podman container: the web proxy for box sandboxes), box-reap.timer
+├─ box-app-NAME (one podman container per app made with `box run`)
 └─ hermes-gateway (Hermes agent; lives in ~/.hermes, not in this repo)
 
 tailscaled (system service) publishes the local ports on the tailnet (tailscale serve)
@@ -61,6 +63,9 @@ To see the log, run `journalctl --user -u NAME`. To restart, run `systemctl --us
 | `gdrive-mount` | Google Drive at `~/GoogleDrive` (rclone) | – | – | the unit file |
 | `internal-mic-quality` | Sets the internal mic's hardware gain at boot | – | – | `~/.local/bin/internal-mic-quality` |
 | `hermes-gateway` | Hermes agent (Discord bot) | – | – | `~/.hermes/config.yaml` (not in this repo) |
+| `box-egress` | The only way out to the internet for `box sandbox new --internet` sandboxes: public websites only | 3128 on the closed `box-sandbox` network | – | `~/.local/share/box/egress_proxy.py` |
+| `box-reap.timer` | Removes expired box sandboxes every 15 minutes | – | – | `box sandbox reap` |
+| `box-app-NAME` | An app made with `box run NAME IMAGE PORT` | 8200–8299 | same port (tailnet-ports) | `~/.config/containers/systemd/box-app-NAME.container` |
 
 Started by Hyprland, not by systemd. Their logs are files, not the journal:
 
@@ -88,6 +93,7 @@ Each script starts with a comment that tells what it does and how to use it.
 | `tailnet-ports` | Run by `tailnet-ports.service` (see above) |
 | `open-url URL` | Default browser; when the laptop is locked, the link goes to Links on the dashboard |
 | `asu-vpn on\|off\|status` | ASU VPN (Cisco Secure Client) |
+| `box sandbox ...`, `box run ...`, `box apps`, `box log` | Sandboxes for agents, and home apps in one command. See `~/.local/share/box/README.md` |
 | `internal-mic-quality` | Run by `internal-mic-quality.service` |
 | `code-server-python-tools` | Run before code-server starts: Python tools for its Python extension |
 
@@ -114,6 +120,17 @@ panel, named like the panel. Requests come only through `tailscale serve`, which
 `Tailscale-User-Login` header. The API answers only the laptop's owner. It accepts
 changes (POST) only from the dashboard and web terminal pages.
 
+## box: sandboxes and apps
+
+`box` is one command with two jobs. Its code and full guide are in `~/.local/share/box/` (repo: `share/box/`, start with
+`README.md`). What it did, with who asked (you, an agent through `box mcp`, or the expiry timer): `box log`.
+
+- **Sandboxes** (`box sandbox ...`, and the `box` MCP server in Claude Code): throwaway machines for agents.
+  No network by default; `--internet` allows public websites only, through `box-egress`.
+- **Apps** (`box run NAME IMAGE PORT`): a container image as a service, on the tailnet, on the dashboard.
+
+## Laptop panel log
+
 The Laptop panel's log of who watched, listened, played sound or turned on the light is
 `~/.local/state/dashboard/laptop.log` (one JSON line per use).
 
@@ -127,6 +144,7 @@ The Laptop panel's log of who watched, listened, played sound or turned on the l
 | `~/.config/llm/env` | llama-swap API key |
 | `~/.config/quickshell/ii/secrets/` | GitHub token for the bar widget |
 | `~/.hermes/` | Hermes agent: config, tokens, Discord patch |
+| `~/.config/containers/systemd/box-app-*.container` | Apps made with `box run` (can hold passwords in `Environment=`) |
 
 ## Ports at a glance
 
@@ -139,6 +157,7 @@ The Laptop panel's log of who watched, listened, played sound or turned on the l
 | 8095 | Dashboard API |
 | 8097 → 8448 | Excalidraw |
 | 8100 | Local AI (llama-swap) |
+| 8200–8299 | Apps made with `box run` (same port on the tailnet) |
 | 8443 | `demo PORT` (public, only while it runs) |
 | 47984–48010 | Sunshine (main) |
 | 48084–48110 | Sunshine (iPad) |

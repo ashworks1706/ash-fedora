@@ -18,6 +18,7 @@ sudo dnf copr enable -y lizardbyte/stable
 # Hybrid G14: the screen is drawn on the AMD iGPU, so Sunshine encodes there (VAAPI).
 # Fedora's Mesa omits H.264/HEVC encoding; RPM Fusion's freeworld build adds it.
 sudo dnf install -y tailscale Sunshine mesa-va-drivers-freeworld libva-utils jq ttyd caddy nodejs-npm python3-psutil remmina remmina-plugins-vnc
+sudo dnf install -y podman crun-krun   # box: sandboxes as small virtual machines (share/box/README.md)
 
 step "2. code-server (VS Code in the browser)"
 if ! command -v code-server >/dev/null; then
@@ -82,6 +83,7 @@ step "6. Keep user services running while logged out"
 sudo loginctl enable-linger "$USER"
 systemctl --user daemon-reload
 systemctl --user enable --now tmux.service
+systemctl --user enable --now box-reap.timer   # removes expired box sandboxes
 
 step "7. Render Tailscale placeholders now that it's up, then start everything"
 "$REPO_ROOT/scripts/install.sh" >/dev/null

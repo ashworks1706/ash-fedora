@@ -54,12 +54,17 @@ for skill in home/.claude/skills/*/; do   # only skills the repo already ships
 done
 
 echo "[2/4] Remote access (Tailscale, Sunshine, code-server, dashboard)"
-for unit in tmux moonlight-web dashboard-api taildrop-receive internal-mic-quality web-terminal web-terminal-theme llama-swap gdrive-mount tailnet-ports claude-remote; do
+for unit in tmux moonlight-web dashboard-api taildrop-receive internal-mic-quality web-terminal web-terminal-theme llama-swap gdrive-mount tailnet-ports claude-remote box-reap; do
   copy "$CFG/systemd/user/$unit.service" "config/systemd/user/$unit.service"
 done
 copy "$CFG/systemd/user/code-server.service.d/priority.conf" config/systemd/user/code-server.service.d/priority.conf
 copy "$CFG/systemd/user/code-server.service.d/python-tools.conf" config/systemd/user/code-server.service.d/python-tools.conf
 copy "$CFG/containers/systemd/excalidraw.container" config/containers/systemd/excalidraw.container
+# box (sandboxes and apps): the proxy, its network and the expiry timer. Not box-app-*.container:
+# those are per-machine apps and can hold passwords in Environment= lines.
+copy "$CFG/containers/systemd/box-egress.container"  config/containers/systemd/box-egress.container
+copy "$CFG/containers/systemd/box-sandbox.network"   config/containers/systemd/box-sandbox.network
+copy "$CFG/systemd/user/box-reap.timer"              config/systemd/user/box-reap.timer
 copy "$CFG/llm/llama-swap.yaml"           config/llm/llama-swap.yaml      # not llm/env (API key)
 copy "$CFG/sunshine/sunshine.conf"       config/sunshine/sunshine.conf   # not sunshine_state.json (credentials, pairings)
 copy "$CFG/sunshine/apps.json"           config/sunshine/apps.json
@@ -68,6 +73,9 @@ copy "$CFG/sunshine/apps.json"           config/sunshine/apps.json
 copy "$CFG/sunshine-ipad/sunshine.conf"  config/sunshine-ipad/sunshine.conf
 copy "$CFG/sunshine-ipad/apps.json"      config/sunshine-ipad/apps.json
 copy "$HOME/.local/share/dashboard-api"   share/dashboard-api            # server.py and its modules
+for f in "$HOME"/.local/share/box/*.py "$HOME/.local/share/box/README.md"; do   # box: sandboxes and apps
+  copy "$f" "share/box/$(basename "$f")"
+done
 for f in inject.html make-index.sh run.sh; do   # not index.html (built) or fonts (downloaded)
   copy "$HOME/.local/share/web-terminal/$f" "share/web-terminal/$f"
 done
@@ -75,7 +83,7 @@ copy "$HOME/.local/share/applications/open-url.desktop" share/applications/open-
 copy "$HOME/.local/share/code-server/Machine/settings.json" share/code-server/Machine/settings.json
 # code-server's config.yaml holds the password: only a template lives in the repo.
 for bin in start-hyprland kitty-tmux t tmux-server-start demo remote-off remote-on internal-mic-quality \
-           sunshine-run ipad-display laptop-screen asu-vpn open-url tailnet-ports code-server-python-tools; do
+           sunshine-run ipad-display laptop-screen asu-vpn open-url tailnet-ports code-server-python-tools box; do
   copy "$HOME/.local/bin/$bin" "local-bin/$bin"
 done
 

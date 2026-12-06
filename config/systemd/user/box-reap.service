@@ -1,0 +1,8 @@
+# Removes sandboxes past their expiry time (box sandbox new --hours N). Run by box-reap.timer.
+# What it removed: box log   (lines with action "expired")
+[Unit]
+Description=box: remove expired sandboxes
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/box sandbox reap

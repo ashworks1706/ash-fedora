@@ -73,6 +73,8 @@ Larger, but think first:
 | code-server | Download the newest `.rpm` from github.com/coder/code-server/releases, `sudo dnf install ./code-server-*.rpm`, then restart it from the dashboard (`scripts/setup-remote.sh` step 2 does the same on a new machine) |
 | Local AI (llama.cpp, llama-swap) | `./scripts/setup-ai.sh` builds the latest; see [AI.md](AI.md) |
 | Dashboard packages | `cd dashboard && npm update && cd .. && ./scripts/build-dashboard.sh` |
+| box sandbox image | `podman pull mirror.gcr.io/library/python:3.13-slim` (new sandboxes use it; the box-egress proxy too: `systemctl --user restart box-egress`) |
+| box apps | `box update NAME` for each app in `box apps` (downloads the newest image for its tag, restarts) |
 | Hermes agent | In `~/.hermes`. An update replaces the Discord patch, so apply it again after updating |
 
 ## Undo a bad install

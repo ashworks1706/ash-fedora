@@ -86,6 +86,20 @@ if command -v tailscale >/dev/null 2>&1; then
   done
 fi
 
+if command -v box >/dev/null 2>&1; then
+  echo
+  echo "box (sandboxes and apps)"
+  command -v krun >/dev/null 2>&1 && ok "sandboxes are virtual machines (crun-krun)" \
+    || warn "sandboxes are plain containers: sudo dnf install crun-krun for virtual machines"
+  systemctl --user is-active --quiet box-reap.timer && ok "box-reap.timer (removes expired sandboxes)" \
+    || warn "box-reap.timer is not running: systemctl --user enable --now box-reap.timer"
+  systemctl --user is-active --quiet box-egress && ok "box-egress (proxy for --internet sandboxes)" \
+    || echo "[info] box-egress not running (box sandbox new --internet starts it)"
+  for app in $(box apps 2>/dev/null | awk '$2=="stopped"{print $1}'); do
+    warn "box app $app is stopped (box logs $app)"
+  done
+fi
+
 echo
 echo "Machine"
 used="$(df --output=pcent / | tail -1 | tr -dc '0-9')"

@@ -1,6 +1,7 @@
 """The service cards on the dashboard: SERVICES, with how to check and start/stop each one.
 
 To add a service: add an entry to SERVICES. A systemd user unit only needs unit("NAME.service").
+Apps made with `box run` are added on their own (box_apps below reads their quadlet files).
 """
 import glob
 import json
@@ -84,6 +85,34 @@ SERVICES = {
 }
 
 
+BOX_QUADLETS = os.path.expanduser("~/.config/containers/systemd")
+
+
+def box_apps():
+    """Apps made with `box run NAME IMAGE PORT`: one box-app-NAME.container file each.
+    tailnet-ports serves each one on the tailnet at the same port as its local port."""
+    apps = {}
+    for path in sorted(glob.glob(os.path.join(BOX_QUADLETS, "box-app-*.container"))):
+        name = os.path.basename(path)[len("box-app-"):-len(".container")]
+        desc, local = "", None
+        with open(path) as f:
+            for line in f:
+                key, _, value = line.strip().partition("=")
+                if key == "Description":
+                    desc = value
+                elif key == "PublishPort":          # 127.0.0.1:LOCAL:PORT
+                    local = int(value.split(":")[1])
+        apps["box-" + name] = {**unit(f"box-app-{name}.service"), "name": name, "port": local, "local": local,
+                               "desc": f"{desc} (box app; remove with: box rm {name})"}
+    return apps
+
+
+def all_services():
+    """SERVICES plus the box apps."""
+    return {**SERVICES, **box_apps()}
+
+
 def view():
     return [{"id": k, "name": v["name"], "desc": v["desc"], "port": v["port"], "local": v["local"],
-             "url": v.get("url"), "public": v.get("public", False), "active": v["status"]()} for k, v in SERVICES.items()]
+             "url": v.get("url"), "public": v.get("public", False), "active": v["status"]()}
+            for k, v in all_services().items()]

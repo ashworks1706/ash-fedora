@@ -12,13 +12,22 @@ with one deliberate exception:
 | Sunshine / Moonlight ports | Tailscale only; the firewall rejects them on other networks |
 | SSH | Tailscale SSH, authenticated by your Tailscale identity |
 | `demo PORT` (`:8443`) | **anyone with the link**, only while the command runs |
+| Apps made with `box run` (`:8200`–`:8299`) | your Tailscale devices; each app does its own login, if any |
 
 Inside the tailnet, the dashboard API and web terminal also require the owner's
 Tailscale identity (the `Tailscale-User-Login` header set by `tailscale serve`), and
 state-changing requests must come from the dashboard or terminal pages themselves.
-The API can only start/stop a fixed list of services. Camera and mic streams also
-refuse requests from other sites (`Sec-Fetch-Site`), so another web page can't turn them on. code-server keeps its own
-password. Everything listens on `127.0.0.1` behind `tailscale serve`.
+Camera and mic streams also refuse requests from other sites (`Sec-Fetch-Site`),
+so another web page can't turn them on. code-server keeps its own password. Everything listens on `127.0.0.1` behind `tailscale serve`.
+
+The API can only start/stop a fixed list of services, plus the apps made with `box run`.
+
+**Programs on the laptop count as you.** A request from the laptop to its own tailnet address
+(`https://<host>.ts.net/api/...`) gets your Tailscale identity, so any program or container with
+network access can use the dashboard API, including the camera and the mic. That is why box
+sandboxes, which run code from agents, have no network by default, and with `--internet` reach
+public websites only, through the `box-egress` proxy, which refuses the laptop, the tailnet and the
+home network. Run only trusted images with `box run` (they have normal network access).
 
 Note: the web terminal and code-server give a full shell to whoever passes those checks,
 so treat your Tailscale account like an SSH key.

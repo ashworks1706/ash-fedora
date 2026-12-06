@@ -1,0 +1,10 @@
+# Every 15 minutes, and 5 minutes after boot: box-reap.service.
+[Unit]
+Description=box: remove expired sandboxes every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target
