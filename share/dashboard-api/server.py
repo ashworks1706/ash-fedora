@@ -517,6 +517,134 @@ def finish_callback(url):
     return 200, {"ok": code < 400, "status": code, "text": text[:300]}
 
 
+# ---------------------------------------------------------------- room (camera, mic, speakers)
+# The Room panel: watch the webcam, listen to the mic, talk or play sound on the speakers.
+# A stream runs only while a page reads it, and stops after ROOM_MAX_SECONDS. While the
+# camera or mic is live, Hyprland shows a red notice on the laptop screen. Each use is
+# written to ROOM_LOG.
+
+ROOM_LOG = os.path.expanduser("~/.local/state/dashboard/room.log")
+ROOM_DIR = os.path.expanduser("~/.cache/dashboard-room")
+ROOM_MAX_SECONDS = 600
+CAMERA = "/dev/video0"
+MAX_SOUND = 50 * 1024 * 1024
+MAX_SAY = 500
+SINK = "@DEFAULT_AUDIO_SINK@"
+CAMERA_CMD = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "v4l2", "-input_format", "mjpeg",
+              "-video_size", "1280x720", "-framerate", "15", "-i", CAMERA,
+              "-c:v", "copy", "-bsf:v", "mjpeg2jpeg", "-f", "mpjpeg", "-"]
+LISTEN_CMD = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-fflags", "nobuffer", "-f", "pulse",
+              "-i", "default", "-ac", "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "96k",
+              "-flush_packets", "1", "-f", "mp3", "-"]
+PLAY_CMD = ["ffplay", "-nodisp", "-autoexit", "-loglevel", "error"]
+_live = {"camera": 0, "mic": 0}
+_players = []
+_room_lock = threading.Lock()
+
+
+def room_log(who, what, detail="", seconds=None):
+    os.makedirs(os.path.dirname(ROOM_LOG), mode=0o700, exist_ok=True)
+    entry = {"t": time.time(), "who": who, "what": what}
+    if detail:
+        entry["detail"] = detail[:80]
+    if seconds is not None:
+        entry["seconds"] = round(seconds)
+    with open(ROOM_LOG, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
+def room_history(limit=12):
+    try:
+        with open(ROOM_LOG) as f:
+            lines = f.readlines()[-limit:]
+    except OSError:
+        return []
+    return [json.loads(line) for line in reversed(lines) if line.strip()]
+
+
+def hypr_env():
+    env = dict(os.environ)
+    if not env.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        runs = sorted(glob.glob(f"/run/user/{os.getuid()}/hypr/*/"), key=os.path.getmtime)
+        if runs:
+            env["HYPRLAND_INSTANCE_SIGNATURE"] = os.path.basename(runs[-1].rstrip("/"))
+    return env
+
+
+def room_indicator():
+    """Show which of camera and mic are live as a red Hyprland notice, or clear it."""
+    live = [k for k in ("camera", "mic") if _live[k]]
+    env = hypr_env()
+    run("hyprctl", "dismissnotify", env=env, timeout=3)
+    if live:
+        what = " and ".join(live)
+        run("hyprctl", "notify", "0", str((ROOM_MAX_SECONDS + 5) * 1000), "rgb(e5484d)",
+            f"{what[0].upper() + what[1:]} live from the dashboard", env=env, timeout=3)
+
+
+def lid_state():
+    for f in glob.glob("/proc/acpi/button/lid/*/state"):
+        return read(f).split()[-1] if read(f).split() else "unknown"
+    return "unknown"
+
+
+def volume():
+    out = run("wpctl", "get-volume", SINK, timeout=3).stdout
+    m = re.search(r"Volume:\s*([\d.]+)", out)
+    return {"volume": float(m.group(1)) if m else None, "muted": "MUTED" in out}
+
+
+def players_alive():
+    with _room_lock:
+        _players[:] = [p for p in _players if p.poll() is None]
+        return len(_players)
+
+
+def room_status():
+    return {"camera": os.path.exists(CAMERA), "lid": lid_state(), "live": dict(_live),
+            "playing": players_alive() > 0, "max_seconds": ROOM_MAX_SECONDS,
+            **volume(), "log": room_history()}
+
+
+def play_file(path, cleanup=True):
+    """Play a sound file (or http(s) stream) on the speakers in the background."""
+    args = PLAY_CMD + (["-protocol_whitelist", "http,https,tls,tcp,crypto"] if "://" in path else []) + ["-i", path]
+    p = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with _room_lock:
+        _players.append(p)
+    if cleanup:
+        def remove():
+            p.wait()
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        threading.Thread(target=remove, daemon=True).start()
+
+
+def stop_players():
+    with _room_lock:
+        for p in _players:
+            if p.poll() is None:
+                p.terminate()
+        _players.clear()
+
+
+def save_upload(rfile, size, suffix):
+    os.makedirs(ROOM_DIR, mode=0o700, exist_ok=True)
+    path = os.path.join(ROOM_DIR, f"{time.strftime('%Y%m%d-%H%M%S')}-{os.urandom(3).hex()}{suffix}")
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        left = size
+        while left:
+            chunk = rfile.read(min(left, 1 << 16))
+            if not chunk:
+                break
+            f.write(chunk)
+            left -= len(chunk)
+    return path
+
+
 # ---------------------------------------------------------------- HTTP
 
 class Handler(BaseHTTPRequestHandler):
@@ -551,6 +679,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, ai_status())
         if route == "/links":
             return self._send(200, recent_links())
+        if route == "/room":
+            return self._send(200, room_status())
+        if route in ("/room/camera", "/room/listen"):
+            # Only the dashboard page itself may start a stream (not an <img> on another site).
+            if self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
+                return self._send(403, {"error": "forbidden"})
+            if route == "/room/camera":
+                return self._room_stream("camera", CAMERA_CMD, "multipart/x-mixed-replace; boundary=ffmpeg")
+            return self._room_stream("mic", LISTEN_CMD, "audio/mpeg")
         if route == "/metrics":
             if time.time() - _last_view >= WATCH_WINDOW:
                 _wake.set()  # was idle: sample at full speed from now on
@@ -567,6 +704,8 @@ class Handler(BaseHTTPRequestHandler):
         route = self._route()
         if route == "/paste-image":
             return self._paste_image()
+        if route.startswith("/room/"):
+            return self._room_post(route[len("/room/"):])
         if route == "/links/finish":
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
@@ -590,6 +729,87 @@ class Handler(BaseHTTPRequestHandler):
         name, action = parts
         ok = SERVICES[name]["act"](action)
         self._send(200 if ok else 500, {"ok": ok, name: SERVICES[name]["status"]()})
+
+    def _room_stream(self, kind, cmd, ctype):
+        """Stream ffmpeg's output (camera or mic) until the page closes it or the time cap."""
+        who = self.headers.get("Tailscale-User-Login", "?")
+        with _room_lock:
+            if kind == "camera" and _live["camera"]:
+                return self._send(409, {"error": "the camera is already being watched"})
+            _live[kind] += 1
+        start = time.time()
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        room_indicator()
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            while time.time() - start < ROOM_MAX_SECONDS:
+                chunk = proc.stdout.read1(1 << 16)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except OSError:
+            pass  # the page closed the stream
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            with _room_lock:
+                _live[kind] -= 1
+            room_indicator()
+            room_log(who, "watched" if kind == "camera" else "listened", seconds=time.time() - start)
+
+    def _room_post(self, action):
+        who = self.headers.get("Tailscale-User-Login", "?")
+        size = int(self.headers.get("Content-Length") or 0)
+        ctype = self.headers.get("Content-Type", "").split(";")[0].strip()
+        if action in ("talk", "play-file"):
+            if not ctype.startswith(("audio/", "video/")) or not 0 < size <= MAX_SOUND:
+                return self._send(400, {"error": "send an audio file up to 50 MB"})
+            play_file(save_upload(self.rfile, size, ".clip"))
+            room_log(who, "talked" if action == "talk" else "played a file",
+                     urllib.parse.unquote(self.headers.get("X-File-Name", "")) if action == "play-file" else "")
+            return self._send(200, {"ok": True})
+        try:
+            body = json.loads(self.rfile.read(min(size, 10_000)) or b"{}")
+        except ValueError:
+            return self._send(400, {"error": "invalid JSON"})
+        if action == "say":
+            text = str(body.get("text", "")).strip()[:MAX_SAY]
+            if not text:
+                return self._send(400, {"error": "no text"})
+            os.makedirs(ROOM_DIR, mode=0o700, exist_ok=True)
+            path = os.path.join(ROOM_DIR, f"say-{os.urandom(3).hex()}.wav")
+            subprocess.run(["espeak-ng", "-s", "155", "-w", path, "--stdin"], input=text.encode(),
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+            play_file(path)
+            room_log(who, "said", text)
+            return self._send(200, {"ok": True})
+        if action == "play-url":
+            url = str(body.get("url", "")).strip()
+            if not re.match(r"^https?://[^\s]+$", url):
+                return self._send(400, {"error": "give an http(s) address of a sound file or stream"})
+            play_file(url, cleanup=False)
+            room_log(who, "played a link", url)
+            return self._send(200, {"ok": True})
+        if action == "stop":
+            stop_players()
+            return self._send(200, {"ok": True})
+        if action == "volume":
+            try:
+                v = min(max(float(body.get("volume")), 0.0), 1.0)
+            except (TypeError, ValueError):
+                return self._send(400, {"error": "volume is 0 to 1"})
+            run("wpctl", "set-mute", SINK, "0", timeout=3)
+            run("wpctl", "set-volume", SINK, f"{v:.2f}", timeout=3)
+            return self._send(200, volume())
+        return self._send(404, {"error": "not found"})
 
     def _paste_image(self):
         """Save an image pasted into the web terminal; reply with its path so the

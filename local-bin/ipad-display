@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# ipad-display on|off|status|pair PIN — a virtual Hyprland display for the iPad (or any tablet).
+# The "Second screen" app of the second Sunshine instance (~/.config/sunshine-ipad) runs
+# `on` when Moonlight connects and `off` when it quits, so the screen exists only while
+# it is streamed. Windows and workspaces on it move back to the laptop screen on `off`.
+# Size and scale: ~/.config/ipad-display.conf (IPAD_SIZE=2360x1640, IPAD_SCALE=2).
+# `pair PIN` enters the PIN Moonlight shows when you add the "iPad screen" host.
+set -u
+NAME=IPAD
+IPAD_SIZE=2360x1640 IPAD_SCALE=2 IPAD_POSITION=auto-right
+# shellcheck disable=SC1091
+[ -f "$HOME/.config/ipad-display.conf" ] && . "$HOME/.config/ipad-display.conf"
+
+if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then   # e.g. run from tmux or SSH
+  HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "/run/user/$UID/hypr/" 2>/dev/null | head -1)
+  export HYPRLAND_INSTANCE_SIGNATURE
+fi
+exists() { hyprctl monitors -j | jq -e --arg n "$NAME" 'any(.[]; .name == $n)' >/dev/null; }
+
+case "${1:-status}" in
+  on)
+    hyprctl keyword monitor "$NAME,${IPAD_SIZE}@60,$IPAD_POSITION,$IPAD_SCALE" >/dev/null
+    exists || hyprctl output create headless "$NAME" >/dev/null
+    sleep 0.5   # let Sunshine find the new output
+    exists && echo "$NAME on: $IPAD_SIZE at scale $IPAD_SCALE" ;;
+  off)
+    exists && hyprctl output remove "$NAME" >/dev/null
+    echo "$NAME off" ;;
+  pair)
+    [ -n "${2:-}" ] || { echo "usage: ipad-display pair PIN" >&2; exit 2; }
+    # shellcheck disable=SC1091
+    . "$HOME/.config/sunshine-ipad/webui.env"
+    api=(curl -fsSk -u "$SUNSHINE_USER:$SUNSHINE_PASSWORD" https://localhost:48090/api/pin)
+    # the newest pending pairing request (Moonlight shows its PIN while it waits)
+    id=$("${api[@]}" | jq -r '.pairings | last | .id // empty')
+    [ -n "$id" ] || { echo "No pairing is waiting: add the host in Moonlight first, then run this while it shows the PIN." >&2; exit 1; }
+    "${api[@]}" -H 'Content-Type: application/json' \
+      -d "$(jq -nc --arg id "$id" --arg pin "$2" '{pairing_id: $id, pin: $pin, name: "iPad"}')" |
+      jq -r 'if .status then "Paired." else "Pairing failed: \(.error // "wrong PIN?")" end' ;;
+  status)
+    exists && echo "$NAME on" || echo "$NAME off" ;;
+  *) echo "usage: ipad-display on|off|status|pair PIN" >&2; exit 2 ;;
+esac

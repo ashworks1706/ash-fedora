@@ -2,12 +2,22 @@
 # Run Sunshine inside the Hyprland session and restart it if it crashes. It can abort
 # with "Hang detected" while tearing down a stream, which would leave Desktop and the
 # Moonlight apps with nothing to connect to. A clean stop (pkill, remote-off) ends the loop.
-pgrep -x sunshine >/dev/null && exit 0
+#
+# With no argument it runs the main instance (the whole laptop screen) and, when
+# ~/.config/sunshine-ipad/sunshine.conf exists, the second instance that streams the
+# virtual iPad display (ipad-display). `sunshine-run CONF` runs one instance with CONF.
+IPAD_CONF="$HOME/.config/sunshine-ipad/sunshine.conf"
+if [ $# -eq 0 ] && [ -f "$IPAD_CONF" ]; then
+  "$0" "$IPAD_CONF" &
+fi
+
+cmd=(sunshine "$@")
+pgrep -fx "${cmd[*]}" >/dev/null && exit 0
 while [ ! -e "$HOME/.config/remote-off" ]; do
-  sunshine
+  "${cmd[@]}"
   status=$?
   # 0 = normal exit; 130/143 = SIGINT/SIGTERM (stopped on purpose). Anything else is a crash.
   case $status in 0|130|143) exit 0 ;; esac
-  echo "sunshine exited with status $status; restarting in 3 s" >&2
+  echo "${cmd[*]} exited with status $status; restarting in 3 s" >&2
   sleep 3
 done

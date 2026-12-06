@@ -63,6 +63,10 @@ copy "$CFG/containers/systemd/excalidraw.container" config/containers/systemd/ex
 copy "$CFG/llm/llama-swap.yaml"           config/llm/llama-swap.yaml      # not llm/env (API key)
 copy "$CFG/sunshine/sunshine.conf"       config/sunshine/sunshine.conf   # not sunshine_state.json (credentials, pairings)
 copy "$CFG/sunshine/apps.json"           config/sunshine/apps.json
+# The second Sunshine instance, for the iPad screen (ipad-display). Not webui.env (its
+# web login) or sunshine_state.json (pairings).
+copy "$CFG/sunshine-ipad/sunshine.conf"  config/sunshine-ipad/sunshine.conf
+copy "$CFG/sunshine-ipad/apps.json"      config/sunshine-ipad/apps.json
 copy "$HOME/.local/share/dashboard-api/server.py" share/dashboard-api/server.py
 for f in inject.html make-index.sh run.sh; do   # not index.html (built) or fonts (downloaded)
   copy "$HOME/.local/share/web-terminal/$f" "share/web-terminal/$f"
@@ -71,7 +75,7 @@ copy "$HOME/.local/share/applications/open-url.desktop" share/applications/open-
 copy "$HOME/.local/share/code-server/Machine/settings.json" share/code-server/Machine/settings.json
 # code-server's config.yaml holds the password: only a template lives in the repo.
 for bin in start-hyprland kitty-tmux t tmux-server-start demo remote-off remote-on internal-mic-quality \
-           sunshine-run asu-vpn open-url tailnet-ports code-server-python-tools; do
+           sunshine-run ipad-display asu-vpn open-url tailnet-ports code-server-python-tools; do
   copy "$HOME/.local/bin/$bin" "local-bin/$bin"
 done
 
