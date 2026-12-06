@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { Chart } from "@/components/Chart";
-import { series, SectionHead, Legend, Cmd } from "@/components/ui";
+import { series, Legend, Cmd } from "@/components/ui";
 import { type Info, type Metrics, type Now } from "@/lib/api";
 
 type Loaded = {
@@ -40,7 +40,6 @@ export function AI({ info, m }: { info: Info | null; m: Metrics | null }) {
 
   return (
     <section>
-      <SectionHead id="ai" title="Local AI" hint="llama-swap + llama.cpp · one endpoint for chat, projects and Hermes" />
       <div className="grid g-metrics">
         <div className="card">
           <div className="card-head">

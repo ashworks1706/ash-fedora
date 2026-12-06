@@ -3,7 +3,6 @@
 // Links the laptop opened while locked, and finishing a localhost login (GET /api/links).
 
 import { useEffect, useState } from "react";
-import { SectionHead } from "@/components/ui";
 import { fmt } from "@/lib/api";
 
 type Link = { t: number; url: string };
@@ -30,7 +29,6 @@ export function Links() {
 
   return (
     <section>
-      <SectionHead id="links" title="Links" hint="pages the laptop opened while you were away" />
       <div className="grid g-two">
         <div className="card flush">
           <div className="list">

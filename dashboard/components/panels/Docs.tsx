@@ -24,7 +24,7 @@ const DOCS: [string, string, string][] = [
 export function Docs() {
   return (
     <section>
-      <SectionHead id="docs" title="Docs" />
+      <SectionHead id="guides" title="Guides and tools" />
       <div className="grid docs">
         {DOCS.map(([title, href, desc]) => (
           <a key={title} className="card doc" href={href} target="_blank" rel="noreferrer">

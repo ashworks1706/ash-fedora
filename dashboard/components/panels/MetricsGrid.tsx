@@ -3,7 +3,7 @@
 // Live graphs: CPU, memory, GPUs, network, disk, temperatures, fans (GET /api/metrics).
 
 import { Chart } from "@/components/Chart";
-import { series, SectionHead, MetricCard, Legend } from "@/components/ui";
+import { series, MetricCard, Legend } from "@/components/ui";
 import { fmt, type Info, type Metrics, type Now } from "@/lib/api";
 
 export function MetricsGrid({ m, info }: { m: Metrics | null; info: Info | null }) {
@@ -13,7 +13,6 @@ export function MetricsGrid({ m, info }: { m: Metrics | null; info: Info | null 
   if (!m || now.cpu == null) {
     return (
       <section>
-        <SectionHead id="metrics" title="System" />
         <div className="card skeleton">Collecting samples…</div>
       </section>
     );
@@ -26,7 +25,6 @@ export function MetricsGrid({ m, info }: { m: Metrics | null; info: Info | null 
 
   return (
     <section>
-      <SectionHead id="metrics" title="System" hint="last 10 minutes · live every 2 s while open" />
       <div className="grid g-metrics">
         <MetricCard title="CPU">
           <div className="metric-value mono">{fmt.pct(now.cpu)}<small>{info?.cores ?? ""} threads</small></div>

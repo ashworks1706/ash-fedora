@@ -58,7 +58,11 @@ The NVIDIA GPU is only queried while it is already awake and the dashboard is op
 
 | Path | What |
 |---|---|
-| `app/page.tsx` | Page layout and polling |
+| `app/layout.tsx` | Wraps every page in the site frame |
+| `app/page.tsx` | The Overview page (`/`) |
+| `app/<name>/page.tsx` | One page per tab: `services`, `laptop`, `ai`, `metrics`, `activity`, `links`, `docs` (`/laptop/`, …) |
+| `components/shell/Shell.tsx` | The site frame: header, tabs (`TABS`: add a page here too), footer, and `PageHeader` |
+| `components/panels/Overview.tsx` | The Overview page's content: machine card, stats, services, laptop controls, activity |
 | `components/panels/*.tsx` | One file per panel, named like the panel: `Services`, `Links`, `Laptop`, `AI`, `MetricsGrid`, `Activity`, `Commands`, `Docs` |
 | `components/ui.tsx` | Pieces the panels share: section heading, metric card, legend, copyable command |
 | `components/Chart.tsx` | Dependency-free SVG area chart |

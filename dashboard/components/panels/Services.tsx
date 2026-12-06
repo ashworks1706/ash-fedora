@@ -3,7 +3,7 @@
 // The service cards: open, start and stop each service (GET /api/info, POST /api/<service>/start|stop).
 
 import { useState } from "react";
-import { host, SectionHead } from "@/components/ui";
+import { host } from "@/components/ui";
 import { serviceAction, type Info, type Service } from "@/lib/api";
 
 function ServiceCard({ s, onChange }: { s: Service; onChange: () => void }) {
@@ -51,7 +51,6 @@ function ServiceCard({ s, onChange }: { s: Service; onChange: () => void }) {
 export function Services({ info, onChange }: { info: Info | null; onChange: () => void }) {
   return (
     <section>
-      <SectionHead id="services" title="Services" hint="tailnet only unless marked public" />
       <div className="grid g-services">
         {info ? info.services.map((s) => <ServiceCard key={s.id} s={s} onChange={onChange} />)
           : <div className="card skeleton">Loading services…</div>}

@@ -16,7 +16,6 @@
 // While the camera or mic is live, the laptop shows a red notice, and streams stop after 10 minutes.
 
 import { useEffect, useRef, useState } from "react";
-import { SectionHead } from "@/components/ui";
 import { fmt } from "@/lib/api";
 
 type Use = { t: number; who: string; what: string; detail?: string; seconds?: number };
@@ -58,10 +57,8 @@ export function Laptop() {
     load();
   };
 
-  const minutes = Math.round((status?.max_stream_seconds ?? 600) / 60);
   return (
     <section>
-      <SectionHead id="laptop" title="Laptop" hint={`camera, microphone, speakers and screen · streams stop after ${minutes} min`} />
       <div className="grid g-two-even">
         <CameraCard status={status} act={act} setMessage={setMessage} />
         <ScreenCard status={status} act={act} />
@@ -233,6 +230,10 @@ function SpeakersCard({ status, act, setMessage }: { status: LaptopStatus | null
 function UseLog({ uses }: { uses: Use[] }) {
   return (
     <div className="card flush" style={{ marginTop: 12 }}>
+      <div className="card-head padded">
+        <span className="card-title">Use log</span>
+        <span className="meta">every watch, listen, talk, play and light · ~/.local/state/dashboard/laptop.log</span>
+      </div>
       <div className="list">
         {uses.length ? uses.map((u, i) => (
           <div className="list-row" key={i}>
