@@ -162,7 +162,8 @@ other devices. The image comes from `mirror.gcr.io`; update it with
 
 The **Room** panel on the dashboard uses the laptop's own camera, mic and speakers:
 
-- **Watch** shows the webcam. **Listen** plays the mic (a few seconds behind).
+- **Watch** shows the webcam. **Low light** brightens it in a dark room (with more grain).
+  **Listen** plays the mic (a few seconds behind).
 - **Hold to talk** records your phone's or Mac's mic and plays it on the speakers when
   you let go. **Say** speaks typed text. **Play** plays a sound file or an http(s) link.
 - Nothing streams until you press a button. Closing the page stops it, and every stream

@@ -9,6 +9,7 @@
 //   POST /api/room/say        {text}, spoken by espeak-ng
 //   POST /api/room/play-file  a sound file;  POST /api/room/play-url  {url}
 //   POST /api/room/stop       stop everything that plays;  POST /api/room/volume  {volume: 0..1}
+//   POST /api/room/camera-mode  {mode: "normal" | "night"}: night brightens a dim room
 // While the camera or mic is live, the laptop shows a red notice, and streams stop after 10 minutes.
 
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +18,7 @@ import { fmt } from "@/lib/api";
 type RoomLog = { t: number; who: string; what: string; detail?: string; seconds?: number };
 type RoomStatus = {
   camera: boolean;
+  camera_mode: "normal" | "night" | null;
   lid: string;
   live: { camera: number; mic: number };
   playing: boolean;
@@ -105,11 +107,19 @@ export function Room() {
             <span className="btns">
               <button className={`btn ${watching ? "primary" : ""}`} onClick={() => setWatching(watching ? 0 : Date.now())}
                       disabled={!status?.camera}>{watching ? "Stop watching" : "Watch"}</button>
+              <button className={`btn ${status?.camera_mode === "night" ? "primary" : ""}`}
+                      title="Brighten the picture in a dim room (more gain and gamma, so more grain)"
+                      onClick={() => act(status?.camera_mode === "night" ? "Normal picture" : "Low light on",
+                        () => post("camera-mode", JSON.stringify({ mode: status?.camera_mode === "night" ? "normal" : "night" })))}
+                      disabled={!status?.camera}>Low light</button>
               <button className={`btn ${listening ? "primary" : ""}`} onClick={() => setListening(listening ? 0 : Date.now())}>
                 {listening ? "Stop listening" : "Listen"}</button>
             </span>
           </div>
           {status?.lid === "closed" && <div className="meta">The lid is closed, so the camera sees nothing.</div>}
+          {watching > 0 && status?.camera_mode === "normal" && (
+            <div className="meta">Picture black? The room is dark: press Low light.</div>
+          )}
           {watching && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`/api/room/camera?t=${watching}`} alt="Laptop camera" className="room-video"

@@ -48,6 +48,7 @@ All endpoints require the Tailscale owner identity that `tailscale serve` adds
 | `POST /api/room/talk` \| `POST /api/room/play-file` | play an uploaded clip or sound file on the speakers |
 | `POST /api/room/say` \| `POST /api/room/play-url` | speak `{"text"}` with espeak-ng / play `{"url"}` (http/https) |
 | `POST /api/room/stop` \| `POST /api/room/volume` | stop all sound / set `{"volume": 0..1}` |
+| `POST /api/room/camera-mode` | `{"mode": "normal"}` or `"night"` (brighter picture in a dim room) |
 
 The NVIDIA GPU is only queried while it is already awake and the dashboard is open:
 `nvidia-smi` would otherwise wake a sleeping hybrid-laptop dGPU and drain the battery.

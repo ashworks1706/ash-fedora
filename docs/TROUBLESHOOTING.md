@@ -120,6 +120,8 @@ a phone with Wi-Fi and Tailscale off.
 
 ### Room panel: no picture or no sound
 
+- **Black picture:** the room is dark; press **Low light**. It sets the camera's gain and
+  gamma with `v4l2-ctl` (package `v4l-utils`); `v4l2-ctl -d /dev/video0 -C gain,gamma` shows them.
 - **No picture:** the lid is closed, or another app uses the camera (a video call), or
   another page already watches it. `ffmpeg -f v4l2 -list_formats all -i /dev/video0`
   shows whether the camera answers.

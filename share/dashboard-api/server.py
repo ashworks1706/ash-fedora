@@ -34,6 +34,7 @@ Routes (all under /api):
   POST /room/talk, /room/play-file      play an uploaded clip or file
   POST /room/say, /room/play-url        speak text, play a link
   POST /room/stop, /room/volume         stop sound, set the volume
+  POST /room/camera-mode                normal or night (low light) picture
 """
 import collections
 import glob
@@ -565,6 +566,9 @@ CAMERA_CMD = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "v4l2", "-in
 LISTEN_CMD = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-fflags", "nobuffer", "-f", "pulse",
               "-i", "default", "-ac", "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "96k",
               "-flush_packets", "1", "-f", "mp3", "-"]
+# Camera picture settings (v4l2-ctl, from v4l-utils). "night" makes a dim room visible:
+# more gain and a higher gamma. The camera keeps them until it is set back or powered off.
+CAMERA_MODES = {"normal": "gain=0,gamma=100", "night": "gain=100,gamma=400"}
 PLAY_CMD = ["ffplay", "-nodisp", "-autoexit", "-loglevel", "error"]
 _live = {"camera": 0, "mic": 0}
 _players = []
@@ -611,6 +615,15 @@ def room_indicator():
             f"{what[0].upper() + what[1:]} live from the dashboard", env=env, timeout=3)
 
 
+def camera_mode():
+    out = run("v4l2-ctl", "-d", CAMERA, "-C", "gain", timeout=3).stdout
+    return "night" if re.search(r"gain:\s*[1-9]", out) else "normal"
+
+
+def set_camera_mode(mode):
+    return run("v4l2-ctl", "-d", CAMERA, "-c", CAMERA_MODES[mode], timeout=3).returncode == 0
+
+
 def lid_state():
     for f in glob.glob("/proc/acpi/button/lid/*/state"):
         return read(f).split()[-1] if read(f).split() else "unknown"
@@ -630,7 +643,9 @@ def players_alive():
 
 
 def room_status():
-    return {"camera": os.path.exists(CAMERA), "lid": lid_state(), "live": dict(_live),
+    has_camera = os.path.exists(CAMERA)
+    return {"camera": has_camera, "camera_mode": camera_mode() if has_camera else None,
+            "lid": lid_state(), "live": dict(_live),
             "playing": players_alive() > 0, "max_seconds": ROOM_MAX_SECONDS,
             **volume(), "log": room_history()}
 
@@ -827,6 +842,11 @@ class Handler(BaseHTTPRequestHandler):
             play_file(url, cleanup=False)
             room_log(who, "played a link", url)
             return self._send(200, {"ok": True})
+        if action == "camera-mode":
+            mode = body.get("mode")
+            if mode not in CAMERA_MODES:
+                return self._send(400, {"error": "mode is normal or night"})
+            return self._send(200 if set_camera_mode(mode) else 500, {"camera_mode": camera_mode()})
         if action == "stop":
             stop_players()
             return self._send(200, {"ok": True})
