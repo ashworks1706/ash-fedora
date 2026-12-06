@@ -1,7 +1,13 @@
 "use client";
 
-import { AI, Activity, Commands, Docs, Links, MetricsGrid, Services } from "@/components/sections";
-import { Room } from "@/components/Room";
+import { AI } from "@/components/panels/AI";
+import { Activity } from "@/components/panels/Activity";
+import { Commands } from "@/components/panels/Commands";
+import { Docs } from "@/components/panels/Docs";
+import { Laptop } from "@/components/panels/Laptop";
+import { Links } from "@/components/panels/Links";
+import { MetricsGrid } from "@/components/panels/MetricsGrid";
+import { Services } from "@/components/panels/Services";
 import { fmt, usePoll, type Info, type Metrics } from "@/lib/api";
 
 export default function Page() {
@@ -24,7 +30,7 @@ export default function Page() {
           </span>
           <span className="spacer" />
           <nav className="topnav">
-            {["services", "links", "room", "ai", "metrics", "processes", "commands", "docs"].map((s) => (
+            {["services", "links", "laptop", "ai", "metrics", "processes", "commands", "docs"].map((s) => (
               <a key={s} href={`#${s}`}>{s === "ai" ? "AI" : s[0].toUpperCase() + s.slice(1)}</a>
             ))}
           </nav>
@@ -53,7 +59,7 @@ export default function Page() {
 
         <Services info={i} onChange={info.refresh} />
         <Links />
-        <Room />
+        <Laptop />
         <AI info={i} m={metrics.data} />
         <MetricsGrid m={metrics.data} info={i} />
         <Activity m={metrics.data} info={i} />

@@ -81,8 +81,8 @@ if command -v tailscale >/dev/null 2>&1; then
     pgrep -f 'sunshine .*sunshine-ipad' >/dev/null && ok "sunshine (iPad screen)" \
       || warn "the iPad Sunshine instance is not running (it starts with sunshine-run)"
   fi
-  for tool in ffmpeg ffplay espeak-ng wpctl v4l2-ctl; do   # the dashboard's Room panel
-    command -v "$tool" >/dev/null 2>&1 || warn "$tool missing: the Room panel needs it"
+  for tool in ffmpeg ffplay espeak-ng wpctl v4l2-ctl brightnessctl; do   # the dashboard's Laptop panel
+    command -v "$tool" >/dev/null 2>&1 || warn "$tool missing: the Laptop panel needs it"
   done
 fi
 

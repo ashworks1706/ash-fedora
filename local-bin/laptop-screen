@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# laptop-screen — the laptop's display, from a terminal or the dashboard (Laptop panel).
+#
+#   laptop-screen status             brightness=N display=on|off locked=yes|no light=on|off
+#   laptop-screen brightness N       set the backlight to N% (0-100) and turn the display on
+#   laptop-screen light on           solid white screen at 100%: lights the room for the camera
+#   laptop-screen light off          back to the brightness and screen from before
+#
+# Light on a LOCKED laptop swaps the lock screen for a white one
+# (~/.config/hypr/hyprlock-light.conf); the session stays locked. Hyprland allows this
+# because misc:allow_session_lock_restore = 1. On an unlocked laptop it opens a white
+# full-screen kitty window instead. The brightness from before is kept in $STATE.
+set -u
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/laptop-screen"
+LIGHT_LOCK="$HOME/.config/hypr/hyprlock-light.conf"
+mkdir -p "$STATE"
+
+if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then   # e.g. run from the dashboard API or SSH
+  HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "/run/user/$UID/hypr/" 2>/dev/null | head -1)
+  export HYPRLAND_INSTANCE_SIGNATURE
+fi
+
+brightness() { brightnessctl -m | cut -d, -f4 | tr -d '%'; }   # current, in percent
+display_on() { hyprctl monitors -j | jq -e 'any(.[]; .dpmsStatus)' >/dev/null; }
+locked()     { pidof hyprlock >/dev/null; }
+light_on()   { pgrep -f "^hyprlock .*-c $LIGHT_LOCK" >/dev/null || pgrep -f '^kitty --class room-light' >/dev/null; }
+
+# Replace the running lock screen with another one, without unlocking. SIGKILL, so the
+# old hyprlock can't release the lock on its way out; Hyprland holds it until the new one starts.
+swap_lock_screen() {
+  pkill -KILL -x hyprlock
+  sleep 0.3
+  hyprctl dispatch exec "hyprlock --immediate-render --no-fade-in $*" >/dev/null
+}
+
+case "${1:-status}" in
+  status)
+    echo "brightness=$(brightness) display=$(display_on && echo on || echo off)" \
+         "locked=$(locked && echo yes || echo no) light=$(light_on && echo on || echo off)" ;;
+  brightness)
+    [[ "${2:-}" =~ ^[0-9]+$ ]] && [ "$2" -le 100 ] || { echo "usage: laptop-screen brightness 0-100" >&2; exit 2; }
+    [ "$2" -gt 0 ] && hyprctl dispatch dpms on >/dev/null
+    brightnessctl -q set "$2%" ;;
+  light)
+    case "${2:-}" in
+      on)
+        light_on && exit 0
+        brightness > "$STATE/brightness"
+        display_on && echo on > "$STATE/display" || echo off > "$STATE/display"
+        hyprctl dispatch dpms on >/dev/null
+        brightnessctl -q set 100%
+        if locked; then
+          swap_lock_screen -c "$LIGHT_LOCK"
+        else
+          hyprctl dispatch exec "[fullscreen] kitty --class room-light -o background=#ffffff \
+            -o background_opacity=1 -o window_padding_width=0 -o cursor=#ffffff \
+            sh -c 'printf \"\\033[?25l\"; sleep infinity'" >/dev/null
+        fi ;;
+      off)
+        if pgrep -f "^hyprlock .*-c $LIGHT_LOCK" >/dev/null; then
+          swap_lock_screen          # back to the normal lock screen
+        fi
+        pkill -f '^kitty --class room-light'
+        [ -f "$STATE/brightness" ] && brightnessctl -q set "$(cat "$STATE/brightness")%"
+        [ "$(cat "$STATE/display" 2>/dev/null)" = off ] && hyprctl dispatch dpms off >/dev/null
+        rm -f "$STATE/brightness" "$STATE/display" ;;
+      *) echo "usage: laptop-screen light on|off" >&2; exit 2 ;;
+    esac ;;
+  *) echo "usage: laptop-screen status | brightness N | light on|off" >&2; exit 2 ;;
+esac

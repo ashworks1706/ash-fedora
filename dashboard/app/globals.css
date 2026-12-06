@@ -204,6 +204,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: s
 .meta { color: var(--muted); font-size: 12px; }
 
 
-/* room panel */
-.room-video { width: 100%; border-radius: 6px; background: #000; aspect-ratio: 16 / 9; object-fit: contain; }
-.room-audio { width: 100%; }
+/* laptop panel */
+.g-two-even { grid-template-columns: 1fr 1fr; }
+@media (max-width: 760px) { .g-two-even { grid-template-columns: 1fr; } }
+.laptop-video { width: 100%; border-radius: 6px; background: #000; aspect-ratio: 16 / 9; object-fit: contain; }
+.laptop-audio { width: 100%; }

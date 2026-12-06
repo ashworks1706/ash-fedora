@@ -52,13 +52,15 @@ declare -A FILES=(
   [config/sunshine/apps.json]="$XDG_CONFIG_HOME/sunshine/apps.json"
   [config/sunshine-ipad/sunshine.conf]="$XDG_CONFIG_HOME/sunshine-ipad/sunshine.conf"
   [config/sunshine-ipad/apps.json]="$XDG_CONFIG_HOME/sunshine-ipad/apps.json"
-  [share/dashboard-api/server.py]="$SHARE/dashboard-api/server.py"
   [share/web-terminal/inject.html]="$SHARE/web-terminal/inject.html"
   [share/web-terminal/make-index.sh]="$SHARE/web-terminal/make-index.sh"
   [share/web-terminal/run.sh]="$SHARE/web-terminal/run.sh"
   [share/applications/open-url.desktop]="$SHARE/applications/open-url.desktop"
   [share/code-server/Machine/settings.json]="$SHARE/code-server/Machine/settings.json"
 )
+for module in "$REPO_ROOT"/share/dashboard-api/*.py; do   # the dashboard API: server.py and its modules
+  FILES[share/dashboard-api/$(basename "$module")]="$SHARE/dashboard-api/$(basename "$module")"
+done
 for unit in "$REPO_ROOT"/config/systemd/user/*.service; do
   FILES[config/systemd/user/$(basename "$unit")]="$XDG_CONFIG_HOME/systemd/user/$(basename "$unit")"
 done

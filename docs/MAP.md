@@ -46,7 +46,7 @@ To see the log, run `journalctl --user -u NAME`. To restart, run `systemctl --us
 
 | Service (NAME) | What it does | Local port | Tailnet address | Main file |
 |---|---|---|---|---|
-| `dashboard-api` | The dashboard's backend: service start/stop, metrics, AI models, links, Room | 8095 | `https://<host>/api` | `~/.local/share/dashboard-api/server.py` |
+| `dashboard-api` | The dashboard's backend: service start/stop, metrics, AI models, links, Laptop panel | 8095 | `https://<host>/api` | `~/.local/share/dashboard-api/server.py` |
 | (static files) | The dashboard page itself | – | `https://<host>` | `~/.local/share/dashboard/` (built from `dashboard/`) |
 | `web-terminal` | ttyd: a terminal in the browser, attached to tmux | 7681 | `https://<host>:8445` | `~/.local/share/web-terminal/run.sh` |
 | `web-terminal-theme` | Restarts `web-terminal` when light/dark mode changes | – | – | the unit file |
@@ -81,6 +81,7 @@ Each script starts with a comment that tells what it does and how to use it.
 | `tmux-server-start` | Starts the tmux server (run by `tmux.service`) |
 | `start-hyprland` | Starts Hyprland from the tty1 login |
 | `sunshine-run` | Runs Sunshine (and the iPad instance) and restarts it after a crash |
+| `laptop-screen status\|brightness N\|light on\|off` | The laptop display: brightness, and the white light for the camera |
 | `ipad-display on\|off\|status\|pair PIN` | The virtual iPad monitor; `pair` enters Moonlight's PIN |
 | `remote-on` / `remote-off` | Turn all remote access on / off (off stays off after reboots) |
 | `demo PORT` | Share `localhost:PORT` publicly until Ctrl+C |
@@ -92,14 +93,29 @@ Each script starts with a comment that tells what it does and how to use it.
 
 ## The dashboard API (server.py)
 
-`~/.local/share/dashboard-api/server.py` is one Python file in sections. Each section
-starts with a line `# ------ NAME`. The list of sections and every route is at the top of the
-file. Requests come only through `tailscale serve`, which adds the
+`~/.local/share/dashboard-api/` holds one Python file per topic. `server.py` lists them
+and holds every route, in the tables `GET_ROUTES`, `STREAM_ROUTES` and `POST_ROUTES`:
+
+| File | Topic |
+|---|---|
+| `server.py` | Routes and the HTTP server (start here) |
+| `identity.py` | Who may use the API, and from which pages |
+| `services.py` | The service cards and their start/stop (add a service here) |
+| `metrics.py` | The live graphs (a background sampler) |
+| `info.py` | Host facts, Tailscale devices, tmux sessions |
+| `ai.py` | Local AI models (llama-swap) |
+| `links.py` | Links from `open-url`, finishing a login |
+| `paste.py` | Images pasted into the web terminal |
+| `laptop.py` | Camera, microphone, speakers, screen (the Laptop panel) |
+| `common.py` | Helpers: run a command, read a file, find Hyprland |
+
+The dashboard page has the same split: `dashboard/components/panels/` holds one file per
+panel, named like the panel. Requests come only through `tailscale serve`, which adds the
 `Tailscale-User-Login` header. The API answers only the laptop's owner. It accepts
 changes (POST) only from the dashboard and web terminal pages.
 
-The Room panel's log of who watched, listened or played sound is
-`~/.local/state/dashboard/room.log` (one JSON line per use).
+The Laptop panel's log of who watched, listened, played sound or turned on the light is
+`~/.local/state/dashboard/laptop.log` (one JSON line per use).
 
 ## Files that are not in the repo, on purpose
 

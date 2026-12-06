@@ -118,9 +118,9 @@ After a Python extension update, restart code-server from the dashboard.
 A first-time Funnel name can take up to ~10 minutes to appear in public DNS. Test from
 a phone with Wi-Fi and Tailscale off.
 
-### Room panel: no picture or no sound
+### Laptop panel: no picture or no sound
 
-- **Black picture:** the room is dark; press **Low light**. It sets the camera's gain and
+- **Black picture:** the room is dark; turn on the screen **Light**, or press **Low light**. It sets the camera's gain and
   gamma with `v4l2-ctl` (package `v4l-utils`); `v4l2-ctl -d /dev/video0 -C gain,gamma` shows them.
 - **No picture:** the lid is closed, or another app uses the camera (a video call), or
   another page already watches it. `ffmpeg -f v4l2 -list_formats all -i /dev/video0`
@@ -132,7 +132,13 @@ a phone with Wi-Fi and Tailscale off.
 - **Speakers silent:** check the volume in the panel, and `wpctl status` for the default sink.
 - The red notice stays on the laptop screen: it goes when the stream ends, or after 10
   minutes; `hyprctl dismissnotify` clears it.
-- The log of every use: `~/.local/state/dashboard/room.log`.
+- The log of every use: `~/.local/state/dashboard/laptop.log`.
+
+### The screen stays white
+
+Turn **Light** off in the Laptop panel, or run `laptop-screen light off`. If the white lock
+screen is still there, `pkill -KILL hyprlock; hyprctl dispatch exec hyprlock` brings back
+the normal one (the laptop stays locked).
 
 ### iPad screen: Moonlight can't find or pair the iPad host
 

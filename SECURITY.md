@@ -8,7 +8,7 @@ with one deliberate exception:
 | Exposure | Who can reach it |
 |---|---|
 | Dashboard, VS Code, web terminal, Moonlight Web, Excalidraw (`https://<host>.ts.net[:port]`) | your Tailscale devices |
-| The laptop's camera, mic and speakers (dashboard Room panel) | your Tailscale identity only; a red notice shows on the laptop while camera or mic is live, and each use is logged |
+| The laptop's camera, mic and speakers (dashboard Laptop panel) | your Tailscale identity only; a red notice shows on the laptop while camera or mic is live, and each use is logged |
 | Sunshine / Moonlight ports | Tailscale only; the firewall rejects them on other networks |
 | SSH | Tailscale SSH, authenticated by your Tailscale identity |
 | `demo PORT` (`:8443`) | **anyone with the link**, only while the command runs |

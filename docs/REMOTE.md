@@ -158,20 +158,23 @@ a file and later saves go back into it. Put the files in a synced folder to use 
 other devices. The image comes from `mirror.gcr.io`; update it with
 `podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw`.
 
-## Room: camera, microphone and speakers
+## Laptop panel: camera, microphone, speakers and screen
 
-The **Room** panel on the dashboard uses the laptop's own camera, mic and speakers:
+The **Laptop** panel on the dashboard uses the laptop's own hardware:
 
 - **Watch** shows the webcam. **Low light** brightens it in a dark room (with more grain).
   **Listen** plays the mic (a few seconds behind).
 - **Hold to talk** records your phone's or Mac's mic and plays it on the speakers when
   you let go. **Say** speaks typed text. **Play** plays a sound file or an http(s) link.
+- **Screen**: **Low** / **High** brightness, or a slider. **Light** turns the whole screen
+  white at full brightness to light a dark room for the camera; a locked laptop stays
+  locked (it swaps in a white lock screen). The same from a terminal: `laptop-screen`.
 - Nothing streams until you press a button. Closing the page stops it, and every stream
   stops after 10 minutes. While the camera or mic is live, the laptop shows a red notice
   at the top of the screen, and the webcam light is on.
-- Every use is listed under the panel and in `~/.local/state/dashboard/room.log`.
+- Every use is listed under the panel and in `~/.local/state/dashboard/laptop.log`.
 
-It is part of the dashboard API (the "room" section of `server.py`), which runs ffmpeg
+It is `laptop.py` in the dashboard API (routes in `server.py`), which runs ffmpeg
 for the camera and mic, and ffplay and espeak-ng for sound. The camera is in the lid: with
 the lid closed it sees nothing. Only one page can watch the camera at a time.
 

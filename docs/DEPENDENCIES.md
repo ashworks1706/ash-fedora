@@ -30,7 +30,7 @@ name `gdrive`, credentials stay in `~/.config/rclone/rclone.conf`).
 | `ttyd` | Fedora | terminal in the browser |
 | `caddy` | Fedora | `tailnet-ports`: your localhost servers at `https://<host>.ts.net:PORT` |
 | `nodejs-npm` | Fedora | building the dashboard |
-| `ffmpeg`, `espeak-ng`, `v4l-utils` | RPM Fusion / Fedora | dashboard Room panel: camera and mic streams, speech, camera low-light mode |
+| `ffmpeg`, `espeak-ng`, `v4l-utils` | RPM Fusion / Fedora | dashboard Laptop panel: camera and mic streams, speech, camera low-light mode |
 | `python3-psutil` | Fedora | dashboard metrics |
 | `remmina`, `remmina-plugins-vnc` | Fedora | viewing a Mac's screen (macOS Screen Sharing) |
 
