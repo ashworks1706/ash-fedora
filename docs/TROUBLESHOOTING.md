@@ -49,9 +49,14 @@ If `journalctl -b -u nvidia-powerd` shows it is not supported, turn it off:
 
 ### Log full of `plasma-browser-integration-host` crashes
 
-A browser extension (KDE "Plasma Integration") starts that program, and it can't run
-outside KDE Plasma. Remove the extension from the browser, or remove the program:
-`sudo dnf remove plasma-browser-integration`.
+Chrome's "Plasma Integration" extension (a KDE extension, synced from another machine)
+starts that program, and it can't run outside KDE Plasma. Remove the extension in
+`chrome://extensions`, or remove the program: `sudo dnf remove plasma-browser-integration`.
+
+### `nvidia-smi`: "Driver/library version mismatch"; `nvidia-cdi-refresh` or `nvidia-powerd` failed
+
+An update installed a new NVIDIA driver, but the old one is still loaded. Reboot.
+`cat /sys/module/nvidia/version` (loaded) should match `rpm -q xorg-x11-drv-nvidia` (installed).
 
 ### Google Drive folder is empty
 
