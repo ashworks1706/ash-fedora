@@ -26,7 +26,7 @@ power on
 └─ auto-login on tty1 (system/etc/systemd/system/getty@tty1.service.d/autologin.conf)
    └─ fish login shell → config/fish/conf.d/hyprland-autostart.fish
       └─ start-hyprland (local-bin) → Hyprland
-         ├─ hyprlock (locks the screen at once; config/hypr/custom/execs.conf)
+         ├─ hyprlock (locks the screen at once; config/hypr/custom/execs.lua)
          ├─ Quickshell "ii" (bar, sidebars, cheatsheet)
          └─ sunshine-run (local-bin): Sunshine for Moonlight and, if configured, the iPad screen
 
@@ -35,13 +35,35 @@ systemd --user (starts at boot, because "linger" is on; no login needed)
 │  moonlight-web, code-server, claude-remote, internal-mic-quality, gdrive-mount, llama-swap
 ├─ excalidash-pod, excalidash-backend, excalidash-frontend (ExcaliDash: one podman pod,
 │  from config/containers/systemd/excalidash.pod and excalidash-*.container)
-├─ excalidraw (the old whiteboard; podman, from config/containers/systemd/excalidraw.container)
 ├─ box-egress (podman container: the web proxy for box sandboxes), box-reap.timer
 ├─ box-app-NAME (one podman container per app made with `box run`)
 └─ hermes-gateway (Hermes agent; lives in ~/.hermes, not in this repo)
 
 tailscaled (system service) publishes the local ports on the tailnet (tailscale serve)
 ```
+
+## Desktop: Hyprland config (Lua)
+
+Hyprland 0.57 and newer read **only** `~/.config/hypr/hyprland.lua` (repo: `config/hypr/`).
+A `hyprland.conf` is ignored without any error. The layout follows end-4's dots-hyprland:
+
+| File | What is in it |
+|---|---|
+| `hyprland.lua` | The entry point: loads the files below in order |
+| `hyprland/env.lua`, `custom/env.lua` | Environment variables; `AQ_DRM_DEVICES` keeps the desktop on the AMD iGPU |
+| `hyprland/execs.lua`, `custom/execs.lua` | Programs started at login: the bar (`qs -c ii`), hypridle, clipboard history, Sunshine |
+| `hyprland/general.lua`, `custom/general.lua` | Gaps, borders, blur, animations, input, the touchpad |
+| `hyprland/rules.lua`, `custom/rules.lua` | Window rules (every window floats: `custom/rules.lua`) |
+| `hyprland/colors.lua` | Border colours; written by matugen from the wallpaper, do not edit |
+| `hyprland/keybinds.lua`, `custom/keybinds.lua` | Keybinds. A `description = "Section: text"` puts a bind on the cheatsheet (Super+/) |
+| `monitors.lua`, `workspaces.lua` | Screens; workspaces 1-6 on the laptop, 7-12 on HDMI |
+| `hypridle.conf`, `hyprlock.conf` | Idle lock and lock screen (these tools still use the old format) |
+
+- Check for mistakes: `Hyprland --verify-config`. Errors in the running session: `hyprctl configerrors`.
+- From a script, dispatchers are Lua: `hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'`.
+  Options: `hyprctl eval 'hl.config({ cursor = { zoom_factor = 1.5 } })'`. `hyprctl keyword` is gone.
+- The bar (`config/quickshell/ii`) uses the same Lua calls in `Hyprland.dispatch(...)`. Its
+  cheatsheet reads `hyprctl binds -j` (`scripts/hyprland/get_keybinds_lua.py`).
 
 ## Services
 
@@ -57,7 +79,6 @@ To see the log, run `journalctl --user -u NAME`. To restart, run `systemctl --us
 | `code-server` | VS Code in the browser | 8080 | `https://<host>:8444` | `~/.config/code-server/config.yaml` |
 | `moonlight-web` | The full desktop in a browser (a Moonlight client) | 8090 | `https://<host>:10000` | the unit file |
 | `excalidash-*` | ExcaliDash: Excalidraw with drawings saved on the laptop (podman pod) | 8449 | `https://<host>:8449` (tailnet-ports) | `~/.config/containers/systemd/excalidash*` |
-| `excalidraw` | The old Excalidraw: drawings stay in each browser (podman container) | 8097 | `https://<host>:8448` | `~/.config/containers/systemd/excalidraw.container` |
 | `llama-swap` | Local AI models behind one OpenAI-style API | 8100 | `https://<host>:8100` | `~/.config/llm/llama-swap.yaml` |
 | `tailnet-ports` | Makes any localhost server reachable at `https://<host>:PORT` | 1024–32767 | same port | `~/.local/bin/tailnet-ports` |
 | `tmux` | The tmux server that kitty, SSH and the web terminal share | – | – | `~/.tmux.conf` |
@@ -158,7 +179,7 @@ The Laptop panel's log of who watched, listened, played sound or turned on the l
 | 8080 → 8444 | VS Code |
 | 8090 → 10000 | Moonlight Web |
 | 8095 | Dashboard API |
-| 8097 → 8448 | Excalidraw |
+| 8449 | ExcaliDash (tailnet-ports) |
 | 8100 | Local AI (llama-swap) |
 | 8200–8299 | Apps made with `box run` (same port on the tailnet) |
 | 8443 | `demo PORT` (public, only while it runs) |

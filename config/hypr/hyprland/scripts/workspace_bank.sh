@@ -40,4 +40,4 @@ case "${1:-}" in
     ;;
 esac
 
-hyprctl dispatch workspace "$target_workspace"
+hyprctl dispatch "hl.dsp.focus({ workspace = $target_workspace })"  # Lua syntax (Hyprland 0.57+)

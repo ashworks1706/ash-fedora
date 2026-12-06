@@ -61,6 +61,11 @@ An update installed a new NVIDIA driver, but the old one is still loaded. Reboot
 ### Google Drive folder is empty
 
 `systemctl --user status gdrive-mount`. If rclone's sign-in expired: `rclone config reconnect gdrive:`.
+If `ls ~/GoogleDrive` hangs (and the file manager or the disk monitor `gvfs-udisks2-volume-monitor`
+hang with it), the mount is stuck while Google Drive itself works (`rclone lsd gdrive:` answers):
+`systemctl --user restart gdrive-mount`. rclone warns at start that its shared Google client ID
+is being retired; if Drive stops answering, make your own client ID
+(https://rclone.org/drive/#making-your-own-client-id) and `rclone config reconnect gdrive:`.
 
 ## Terminal and tmux
 
@@ -139,17 +144,31 @@ a phone with Wi-Fi and Tailscale off.
   minutes; `hyprctl dismissnotify` clears it.
 - The log of every use: `~/.local/state/dashboard/laptop.log`.
 
+### After a Hyprland update: no bar, keybinds missing, or the default look
+
+- `hyprctl configerrors` lists mistakes in the Lua config; `Hyprland --verify-config` checks it
+  without restarting. Fix the file and line it names.
+- A new Hyprland version can rename options or dispatchers. Compare with end-4's current files
+  (github.com/end-4/dots-hyprland, `dots/.config/hypr/`) and the wiki (wiki.hypr.land).
+- A script fails with "unknown request" or "invalid dispatcher": it uses the pre-0.57 syntax.
+  Use `hyprctl dispatch 'hl.dsp.…'` and `hyprctl eval 'hl.config({…})'` (see docs/MAP.md, "Desktop").
+- If Hyprland finds no `hyprland.lua`, it writes a default one and starts with it.
+  `config/hypr/hyprland.lua` in the repo is the real one: `./scripts/install.sh` puts it back.
+- The NVIDIA GPU never sleeps (`cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status`
+  says `active` with nothing on it in `nvidia-smi`): `AQ_DRM_DEVICES` (custom/env.lua) is not
+  set. It only takes effect when Hyprland starts, so log out and in after changing it.
+
 ### The screen stays white
 
 Turn **Light** off in the Laptop panel, or run `laptop-screen light off`. If the white lock
-screen is still there, `pkill -KILL hyprlock; hyprctl dispatch exec hyprlock` brings back
+screen is still there, `pkill -KILL hyprlock; hyprctl dispatch 'hl.dsp.exec_cmd("hyprlock")'` brings back
 the normal one (the laptop stays locked).
 
 ### iPad screen: Moonlight can't find or pair the iPad host
 
 - Both Sunshine instances must run: `pgrep -af sunshine` shows `sunshine` and
   `sunshine …/sunshine-ipad/sunshine.conf`. If not, restart them with
-  `pkill sunshine; hyprctl dispatch exec sunshine-run`.
+  `pkill sunshine; hyprctl dispatch 'hl.dsp.exec_cmd("sunshine-run")'`.
 - Add the host as `ash-fedora:48089` (or the Tailscale IP with `:48089`).
 - `ipad-display pair PIN` says "No pairing is waiting": run it while Moonlight still
   shows the PIN.
@@ -169,13 +188,6 @@ the normal one (the laptop stays locked).
   `PodmanArgs=--sysctl=net.ipv4.ip_unprivileged_port_start=0` line.
 - The backend log says `mkdir: not found`: an unquoted `Environment=` value with spaces or
   `*`. Quote the whole line, as `"BACKUP_SCHEDULE=0 0 4 * * *"` is.
-
-### Excalidraw (old) does not load
-
-`systemctl --user status excalidraw` (podman runs it). If the image is missing:
-`podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw`.
-Pull from `mirror.gcr.io`: Docker Hub refuses podman here because of an old login in
-`~/.docker/config.json`.
 
 ### box: a sandbox or a box app does not work
 

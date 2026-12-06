@@ -23,6 +23,8 @@ fi
 brightness() { brightnessctl -m | cut -d, -f4 | tr -d '%'; }   # current, in percent
 display_on() { hyprctl monitors -j | jq -e 'any(.[]; .dpmsStatus)' >/dev/null; }
 locked()     { pidof hyprlock >/dev/null; }
+# Hyprland 0.57+ takes Lua: hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'
+dpms()       { hyprctl dispatch "hl.dsp.dpms({ action = \"$1\" })" >/dev/null; }
 light_on()   { pgrep -f "^hyprlock .*-c $LIGHT_LOCK" >/dev/null || pgrep -f '^kitty --class room-light' >/dev/null; }
 
 # Replace the running lock screen with another one, without unlocking. SIGKILL, so the
@@ -46,7 +48,7 @@ case "${1:-status}" in
          "locked=$(locked && echo yes || echo no) light=$(light_on && echo on || echo off)" ;;
   brightness)
     [[ "${2:-}" =~ ^[0-9]+$ ]] && [ "$2" -le 100 ] || { echo "usage: laptop-screen brightness 0-100" >&2; exit 2; }
-    [ "$2" -gt 0 ] && hyprctl dispatch dpms on >/dev/null
+    [ "$2" -gt 0 ] && dpms enable
     brightnessctl -q set "$2%" ;;
   light)
     case "${2:-}" in
@@ -54,14 +56,15 @@ case "${1:-status}" in
         light_on && exit 0
         brightness > "$STATE/brightness"
         display_on && echo on > "$STATE/display" || echo off > "$STATE/display"
-        hyprctl dispatch dpms on >/dev/null
+        dpms enable
         brightnessctl -q set 100%
         if locked; then
           swap_lock_screen -c "$LIGHT_LOCK"
         else
-          hyprctl dispatch exec "[fullscreen] kitty --class room-light -o background=#ffffff \
+          # A full-screen white kitty window; the escape code hides its cursor.
+          hyprctl dispatch "hl.dsp.exec_cmd([==[kitty --class room-light -o background=#ffffff \
             -o background_opacity=1 -o window_padding_width=0 -o cursor=#ffffff \
-            sh -c 'printf \"\\033[?25l\"; sleep infinity'" >/dev/null
+            sh -c 'printf \"\\033[?25l\"; sleep infinity']==], { fullscreen = true })" >/dev/null
         fi ;;
       off)
         if pgrep -f "^hyprlock .*-c $LIGHT_LOCK" >/dev/null; then
@@ -69,7 +72,7 @@ case "${1:-status}" in
         fi
         pkill -f '^kitty --class room-light'
         [ -f "$STATE/brightness" ] && brightnessctl -q set "$(cat "$STATE/brightness")%"
-        [ "$(cat "$STATE/display" 2>/dev/null)" = off ] && hyprctl dispatch dpms off >/dev/null
+        [ "$(cat "$STATE/display" 2>/dev/null)" = off ] && dpms disable
         rm -f "$STATE/brightness" "$STATE/display" ;;
       *) echo "usage: laptop-screen light on|off" >&2; exit 2 ;;
     esac ;;

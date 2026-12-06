@@ -19,7 +19,8 @@ exists() { hyprctl monitors -j | jq -e --arg n "$NAME" 'any(.[]; .name == $n)' >
 
 case "${1:-status}" in
   on)
-    hyprctl keyword monitor "$NAME,${IPAD_SIZE}@60,$IPAD_POSITION,$IPAD_SCALE" >/dev/null
+    # Hyprland 0.57+: monitor settings go through hyprctl eval and hl.monitor()
+    hyprctl eval "hl.monitor({ output = \"$NAME\", mode = \"${IPAD_SIZE}@60\", position = \"$IPAD_POSITION\", scale = $IPAD_SCALE })" >/dev/null
     exists || hyprctl output create headless "$NAME" >/dev/null
     sleep 0.5   # let Sunshine find the new output
     exists && echo "$NAME on: $IPAD_SIZE at scale $IPAD_SCALE" ;;

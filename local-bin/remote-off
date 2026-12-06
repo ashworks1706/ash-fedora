@@ -13,7 +13,7 @@ fi
 
 run touch "$HOME/.config/remote-off"      # Hyprland skips Sunshine while this exists
 run systemctl --user disable --now code-server moonlight-web dashboard-api taildrop-receive web-terminal web-terminal-theme tailnet-ports
-run systemctl --user stop excalidraw         # podman quadlet: generated unit, no disable
+run systemctl --user stop excalidash-pod     # ExcaliDash (podman quadlet: generated unit, no disable)
 [ -f "$HOME/.config/systemd/user/claude-remote.service" ] && run systemctl --user disable --now claude-remote
 run tailscale serve reset                 # dashboard, VS Code, Desktop and any public demo
 run pkill -x sunshine

@@ -14,7 +14,7 @@ remote-access packages are separate, opt-in steps.
 |---|---|
 | **Desktop** | Hyprland + [Quickshell `ii`](config/quickshell) bar and widgets, cheatsheet on `Super+/`, custom keybinds |
 | **Terminal** | kitty + tmux: every window is a tmux session that survives closing kitty, SSH drops and reboots. kitty and the web terminal follow the desktop's light/dark setting |
-| **Remote access** | Over Tailscale, from anywhere: VS Code, a terminal, an Excalidraw whiteboard and the full desktop **in the browser**, Moonlight streaming, the iPad as a second screen, SSH, file sending, public demo links. [Guide](docs/REMOTE.md) |
+| **Remote access** | Over Tailscale, from anywhere: VS Code, a terminal, an Excalidraw whiteboard (ExcaliDash, the same drawings on every device) and the full desktop **in the browser**, Moonlight streaming, the iPad as a second screen, SSH, file sending, public demo links. [Guide](docs/REMOTE.md) |
 | **Local AI** | One OpenAI-compatible endpoint (llama-swap + llama.cpp with CUDA) for chat, your projects and Hermes; models swap and unload automatically. [Guide](docs/AI.md) |
 | **Dashboard** | A Next.js home page for the machine: services with start/stop, live CPU/GPU/memory/network/thermal graphs, processes, sessions, devices, and the Laptop panel (camera, mic, speakers and screen of the laptop). [Details](dashboard/README.md) |
 | **Laptop tweaks** | Lid closed on AC stays awake, auto-login to a locked desktop, backlight fix, journal cap |
@@ -61,7 +61,7 @@ config/              → ~/.config
   illogical-impulse/   ii options (config.json only; credentials stay local)
   kitty/  fish/        terminal and login-shell snippets
   systemd/user/        user services: tmux, dashboard API, web terminal, Moonlight Web, Taildrop, llama-swap
-  containers/systemd/  podman quadlets: Excalidraw
+  containers/systemd/  podman quadlets: ExcaliDash, box
   llm/                 llama-swap model config (API key stays in ~/.config/llm/env)
   sunshine/            stream host settings (AMD VAAPI encoder)
   sunshine-ipad/       the second Sunshine, for the iPad screen

@@ -38,6 +38,7 @@ copy() {  # copy SRC DEST (file or directory), creating parents
 
 echo "[1/4] Desktop configs"
 copy "$CFG/hypr"                         config/hypr
+copy "$CFG/matugen"                      config/matugen   # wallpaper colours -> hypr/hyprland/colors.lua and others
 copy "$CFG/quickshell"                   config/quickshell
 copy "$CFG/illogical-impulse/config.json" config/illogical-impulse/config.json  # never google-calendar/
 copy "$CFG/kitty/kitty.conf"             config/kitty/kitty.conf
@@ -59,7 +60,6 @@ for unit in tmux moonlight-web dashboard-api taildrop-receive internal-mic-quali
 done
 copy "$CFG/systemd/user/code-server.service.d/priority.conf" config/systemd/user/code-server.service.d/priority.conf
 copy "$CFG/systemd/user/code-server.service.d/python-tools.conf" config/systemd/user/code-server.service.d/python-tools.conf
-copy "$CFG/containers/systemd/excalidraw.container" config/containers/systemd/excalidraw.container
 copy "$CFG/containers/systemd/excalidash.pod" config/containers/systemd/excalidash.pod
 copy "$CFG/containers/systemd/excalidash-backend.container" config/containers/systemd/excalidash-backend.container
 copy "$CFG/containers/systemd/excalidash-frontend.container" config/containers/systemd/excalidash-frontend.container
@@ -96,6 +96,7 @@ copy /etc/systemd/logind.conf.d/fix-lid.conf              system/etc/systemd/log
 copy /etc/systemd/system/getty@tty1.service.d/autologin.conf system/etc/systemd/system/getty@tty1.service.d/autologin.conf
 copy /etc/systemd/system/fix-backlight.service            system/etc/systemd/system/fix-backlight.service
 copy /usr/local/bin/fix-backlight-permissions             system/usr/local/bin/fix-backlight-permissions
+copy /etc/udev/rules.d/90-gpu-links.rules                 system/etc/udev/rules.d/90-gpu-links.rules
 
 echo "[4/4] Templating personal values"
 mapfile -t files < <(git ls-files -co --exclude-standard -- config home local-bin share system)

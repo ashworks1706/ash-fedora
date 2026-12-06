@@ -24,7 +24,6 @@ Pair Moonlight (iPhone app) and Moonlight Web once via Sunshine's web UI at
 | `https://<host>.ts.net:10000` | Full desktop in the browser (Moonlight Web) |
 | `https://<host>.ts.net:8445` | Terminal in the browser (ttyd → your tmux sessions) |
 | `https://<host>.ts.net:8449` | [ExcaliDash](#excalidash): Excalidraw, the same drawings on every device |
-| `https://<host>.ts.net:8448` | The old [Excalidraw](#excalidraw-old) (drawings stay in each browser) |
 | `https://<host>.ts.net:PORT` | Any server you run on the laptop on localhost (`npm run dev`, a Python app), forwarded automatically |
 | Moonlight app → `<host>` | Full desktop, lowest latency |
 | `ssh -t <user>@<host> t` | Pick a tmux session (same ones as on the laptop) |
@@ -168,18 +167,8 @@ the only way in.
 - **Backups:** every day at 04:00 into volume `excalidash-backups`, kept 14 days.
   Copy them off the laptop: `podman volume export excalidash-backups > excalidash-backups.tar`.
   A whole-workspace export is in the app: **Settings → Export backup** (`.excalidash` file).
-- **Move a drawing in:** in the old app, **Menu → Save to… / Export** as `.excalidraw`,
-  then in ExcaliDash **Import drawings**.
-
-## Excalidraw (old)
-
-`https://<host>.ts.net:8448` is the official Excalidraw app, run by podman from
-`~/.config/containers/systemd/excalidraw.container` (a quadlet: systemd generates
-`excalidraw.service`, which starts at boot). The open drawing is kept in each browser.
-To keep drawings, use **Save to…** to save `.excalidraw` files; in Chrome or Edge, **Open**
-a file and later saves go back into it. Put the files in a synced folder to use them on
-other devices. The image comes from `mirror.gcr.io`; update it with
-`podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw`.
+- **Bring in a drawing:** **Import drawings** takes `.excalidraw` files (from excalidraw.com
+  or any Excalidraw app).
 
 ## Laptop panel: camera, microphone, speakers and screen
 
@@ -223,7 +212,7 @@ is `2752x2064`). Its log is `~/.config/sunshine-ipad/sunshine.log`.
 | 8080 | code-server | `:8444` (tailnet) |
 | 8090 | Moonlight Web | `:10000` (tailnet) |
 | 7681 | ttyd | `:8445` (tailnet) |
-| 8097 | Excalidraw (podman) | `:8448` (tailnet) |
+| 8449 | ExcaliDash (podman pod) | `:8449` (tailnet-ports) |
 | 8100 | llama-swap (local AI) | `:8100` (tailnet, API key required) |
 | 8095 | dashboard API | `/api` on `:443` and `:8445` (tailnet) |
 | 47984–48010 | Sunshine | Tailscale interface only (firewall) |

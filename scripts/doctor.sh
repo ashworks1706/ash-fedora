@@ -67,7 +67,7 @@ if command -v tailscale >/dev/null 2>&1; then
   state="$(tailscale status --json 2>/dev/null | jq -r .BackendState 2>/dev/null)"
   [[ "$state" == "Running" ]] && ok "Tailscale running" || warn "Tailscale is ${state:-not running} (remote-on)"
   [[ -e "$HOME/.config/remote-off" ]] && echo "[info] remote-off is active (remote-on to restore)"
-  for unit in tmux dashboard-api web-terminal web-terminal-theme excalidraw excalidash-backend excalidash-frontend taildrop-receive code-server moonlight-web llama-swap gdrive-mount claude-remote; do
+  for unit in tmux dashboard-api web-terminal web-terminal-theme excalidash-backend excalidash-frontend taildrop-receive code-server moonlight-web llama-swap gdrive-mount claude-remote; do
     if systemctl --user is-active --quiet "$unit"; then
       ok "$unit"
     elif systemctl --user is-enabled --quiet "$unit" 2>/dev/null; then
@@ -98,6 +98,41 @@ if command -v box >/dev/null 2>&1; then
   for app in $(box apps 2>/dev/null | awk '$2=="stopped"{print $1}'); do
     warn "box app $app is stopped (box logs $app)"
   done
+fi
+
+echo
+echo "Desktop and GPU"
+# Read the GPU's sleep state first: nvidia-smi itself wakes the GPU up.
+gpu_state="$(cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status 2>/dev/null)"
+sig="$(ls -t "/run/user/$UID/hypr/" 2>/dev/null | head -1)"
+if [[ -n "$sig" ]] && pgrep -x Hyprland >/dev/null; then
+  export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+  cfg_errors="$(hyprctl configerrors 2>/dev/null | tr -d '[:space:]')"
+  [[ -z "$cfg_errors" ]] && ok "Hyprland config has no errors" \
+    || warn "Hyprland config errors: hyprctl configerrors (see TROUBLESHOOTING.md, 'After a Hyprland update')"
+  pgrep -x qs >/dev/null && ok "bar (quickshell ii) running" || warn "bar not running: Ctrl+Super+R, or: qs -c ii &"
+  pgrep -x hypridle >/dev/null && ok "hypridle running (idle lock)" || warn "hypridle not running: the screen will not lock when idle"
+  if tr '\0' '\n' < "/proc/$(pgrep -xo Hyprland)/environ" | grep -q '^AQ_DRM_DEVICES=/dev/dri/amd-igpu'; then
+    ok "Hyprland draws on the AMD iGPU (AQ_DRM_DEVICES)"
+  else
+    warn "Hyprland was started without AQ_DRM_DEVICES: the NVIDIA GPU cannot sleep. Log out and in (config/hypr/custom/env.lua)"
+  fi
+else
+  echo "[info] Hyprland is not running here; desktop checks skipped"
+fi
+if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
+  ok "NVIDIA driver loaded ($(nvidia-smi --query-gpu=driver_version --format=csv,noheader))"
+  [[ "$gpu_state" == "suspended" ]] && ok "NVIDIA GPU asleep when idle" \
+    || echo "[info] NVIDIA GPU is $gpu_state (asleep only when nothing uses it: nvidia-smi lists users)"
+else
+  warn "NVIDIA driver not loaded: see docs/MAINTENANCE.md, 'After a system update'"
+fi
+if systemctl is-enabled --quiet thermald 2>/dev/null && grep -q AuthenticAMD /proc/cpuinfo; then
+  warn "thermald is enabled but only supports Intel CPUs (it exits at boot): sudo systemctl disable thermald"
+fi
+if systemctl --user is-active --quiet gdrive-mount; then
+  timeout 10 ls "$HOME/GoogleDrive" >/dev/null 2>&1 && ok "Google Drive mount answers" \
+    || warn "Google Drive mount hangs: systemctl --user restart gdrive-mount"
 fi
 
 echo

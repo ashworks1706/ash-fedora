@@ -27,8 +27,8 @@ mapfile -t addresses < <(
 )
 
 for address in "${addresses[@]}"; do
-  hyprctl dispatch movetoworkspacesilent "$direction,address:$address" >/dev/null
+  hyprctl dispatch "hl.dsp.window.move({ workspace = \"$direction\", follow = false, window = \"address:$address\" })" >/dev/null
 done
 
-hyprctl dispatch workspace "$direction" >/dev/null
+hyprctl dispatch "hl.dsp.focus({ workspace = \"$direction\" })" >/dev/null  # Lua syntax (Hyprland 0.57+)
 

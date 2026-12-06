@@ -486,7 +486,7 @@ Item { // Wrapper
                                 type: Translation.tr("Window"),
                                 materialSymbol: 'select_window',
                                 execute: () => {
-                                    Hyprland.dispatch(`focuswindow address:${win.address}`);
+                                    Hyprland.dispatch(`hl.dsp.focus({ window = "address:${win.address}" })`);
                                 }
                             }));
                         const launcherActionObjects = root.searchActions.map(action => {

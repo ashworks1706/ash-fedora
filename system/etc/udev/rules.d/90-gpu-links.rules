@@ -1,0 +1,2 @@
+SUBSYSTEM=="drm", KERNEL=="card*", SUBSYSTEMS=="pci", KERNELS=="0000:65:00.0", SYMLINK+="dri/amd-igpu"
+SUBSYSTEM=="drm", KERNEL=="card*", SUBSYSTEMS=="pci", KERNELS=="0000:01:00.0", SYMLINK+="dri/nvidia-dgpu"

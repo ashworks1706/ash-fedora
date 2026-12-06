@@ -11,13 +11,17 @@ Nice=10
 IOWeight=20
 Type=notify
 ExecStartPre=/usr/bin/mkdir -p %h/GoogleDrive
+# --contimeout/--timeout: a stalled Google request fails after a minute instead of
+# freezing every program that opens ~/GoogleDrive (seen 2026-12-05).
 ExecStart=/usr/bin/rclone mount gdrive: %h/GoogleDrive \
   --vfs-cache-mode writes \
   --vfs-cache-max-age 72h \
   --vfs-cache-max-size 10G \
   --vfs-read-chunk-size 128M \
   --vfs-read-chunk-size-limit off \
-  --buffer-size 128M
+  --buffer-size 128M \
+  --contimeout 20s \
+  --timeout 1m
 ExecStop=/usr/bin/fusermount -u %h/GoogleDrive
 Restart=on-failure
 RestartSec=10

@@ -20,6 +20,7 @@ repo (see "Keep the repo in step" below).
 | Part | Why it can break | Check |
 |---|---|---|
 | NVIDIA driver | The kernel module is built after a kernel update (akmods) | `nvidia-smi` shows the GPU. If not, wait 5 minutes after boot, then `sudo akmods --force && reboot` |
+| Hyprland | A new version can drop config options or dispatchers (0.57 dropped `.conf` and `hyprctl keyword`) | `hyprctl configerrors` is empty; the bar and keybinds work. See TROUBLESHOOTING.md, "After a Hyprland update" |
 | Quickshell `ii` bar | The config needs `quickshell-git` from COPR, not Fedora's `quickshell` | `rpm -qf $(command -v qs)` |
 | Sunshine | Capture uses `wlr` and VAAPI on the AMD GPU | Moonlight connects; else `~/.config/sunshine/sunshine.log` |
 | ASU VPN | Needs WebKitGTK 4.0, kept by a versionlock | `dnf versionlock list` shows `webkit2gtk4.0`; see TROUBLESHOOTING.md |
@@ -70,7 +71,6 @@ Larger, but think first:
 | Part | How |
 |---|---|
 | ExcaliDash | Change the version in **both** `excalidash-backend.container` and `excalidash-frontend.container` (same number), then `systemctl --user daemon-reload && systemctl --user restart excalidash-pod && systemctl --user start excalidash-frontend`. Read the release notes first: it is beta software. |
-| Excalidraw (old) | `podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw` |
 | code-server | Download the newest `.rpm` from github.com/coder/code-server/releases, `sudo dnf install ./code-server-*.rpm`, then restart it from the dashboard (`scripts/setup-remote.sh` step 2 does the same on a new machine) |
 | Local AI (llama.cpp, llama-swap) | `./scripts/setup-ai.sh` builds the latest; see [AI.md](AI.md) |
 | Dashboard packages | `cd dashboard && npm update && cd .. && ./scripts/build-dashboard.sh` |

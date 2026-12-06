@@ -23,7 +23,7 @@ AndroidQuickToggleButton {
         interval: 300
         repeat: false
         onTriggered: {
-            Hyprland.dispatch("global quickshell:regionScreenshot")
+            Hyprland.dispatch(`hl.dsp.global("quickshell:regionScreenshot")`)
         }
     }
 

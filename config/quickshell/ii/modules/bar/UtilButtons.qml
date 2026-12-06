@@ -25,7 +25,7 @@ Item {
             visible: Config.options.bar.utilButtons.showScreenSnip
             sourceComponent: CircleUtilButton {
                 Layout.alignment: Qt.AlignVCenter
-                onClicked: Hyprland.dispatch("global quickshell:regionScreenshot")
+                onClicked: Hyprland.dispatch(`hl.dsp.global("quickshell:regionScreenshot")`)
                 MaterialSymbol {
                     horizontalAlignment: Qt.AlignHCenter
                     fill: 1
@@ -107,9 +107,9 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: event => {
                     if (Appearance.m3colors.darkmode) {
-                        Hyprland.dispatch(`exec ${Directories.wallpaperSwitchScriptPath} --mode light --noswitch`);
+                        Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(Directories.wallpaperSwitchScriptPath + " --mode light --noswitch")})`);
                     } else {
-                        Hyprland.dispatch(`exec ${Directories.wallpaperSwitchScriptPath} --mode dark --noswitch`);
+                        Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(Directories.wallpaperSwitchScriptPath + " --mode dark --noswitch")})`);
                     }
                 }
                 MaterialSymbol {

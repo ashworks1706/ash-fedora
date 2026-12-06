@@ -79,8 +79,6 @@ SERVICES = {
     "excalidash": {"status": lambda: unit_active("excalidash-frontend.service"), "act": excalidash_action,
                    "name": "ExcaliDash", "port": 8449, "local": 8449,
                    "desc": "Excalidraw with drawings saved on the laptop: the same drawings on every device"},
-    "excalidraw": {**unit("excalidraw.service"), "name": "Excalidraw (old)", "port": 8448, "local": 8097,
-                   "desc": "The old whiteboard: drawings stay in each browser. Export them, import into ExcaliDash"},
     "drive":    {**unit("gdrive-mount.service"), "name": "Google Drive", "port": None, "local": None,
                  "desc": "rclone mount of your Google Drive at ~/GoogleDrive"},
     "claude":   {**unit("claude-remote.service"), "name": "Claude Code", "port": None, "local": None,

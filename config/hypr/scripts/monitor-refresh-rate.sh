@@ -68,7 +68,8 @@ if current=$(current_refresh); then
   fi
 fi
 
-if ! hyprctl keyword monitor "$MONITOR,${RESOLUTION}@${target_refresh},${POSITION},${SCALE},vrr,0" >/dev/null 2>&1; then
+# Hyprland 0.57+: no hyprctl keyword; hl.monitor() through hyprctl eval
+if ! hyprctl eval "hl.monitor({ output = \"$MONITOR\", mode = \"${RESOLUTION}@${target_refresh}\", position = \"$POSITION\", scale = $SCALE, vrr = 0 })" | grep -qx ok; then
   log "failed to set ${MONITOR} to ${target_refresh}Hz"
   exit 1
 fi
