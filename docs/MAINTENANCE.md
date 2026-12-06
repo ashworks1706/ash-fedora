@@ -69,7 +69,8 @@ Larger, but think first:
 
 | Part | How |
 |---|---|
-| Excalidraw | `podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw` |
+| ExcaliDash | Change the version in **both** `excalidash-backend.container` and `excalidash-frontend.container` (same number), then `systemctl --user daemon-reload && systemctl --user restart excalidash-pod && systemctl --user start excalidash-frontend`. Read the release notes first: it is beta software. |
+| Excalidraw (old) | `podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw` |
 | code-server | Download the newest `.rpm` from github.com/coder/code-server/releases, `sudo dnf install ./code-server-*.rpm`, then restart it from the dashboard (`scripts/setup-remote.sh` step 2 does the same on a new machine) |
 | Local AI (llama.cpp, llama-swap) | `./scripts/setup-ai.sh` builds the latest; see [AI.md](AI.md) |
 | Dashboard packages | `cd dashboard && npm update && cd .. && ./scripts/build-dashboard.sh` |

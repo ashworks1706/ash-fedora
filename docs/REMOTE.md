@@ -23,7 +23,8 @@ Pair Moonlight (iPhone app) and Moonlight Web once via Sunshine's web UI at
 | `https://<host>.ts.net:8444` | VS Code in the browser (code-server) |
 | `https://<host>.ts.net:10000` | Full desktop in the browser (Moonlight Web) |
 | `https://<host>.ts.net:8445` | Terminal in the browser (ttyd → your tmux sessions) |
-| `https://<host>.ts.net:8448` | [Excalidraw](#excalidraw) whiteboard |
+| `https://<host>.ts.net:8449` | [ExcaliDash](#excalidash): Excalidraw, the same drawings on every device |
+| `https://<host>.ts.net:8448` | The old [Excalidraw](#excalidraw-old) (drawings stay in each browser) |
 | `https://<host>.ts.net:PORT` | Any server you run on the laptop on localhost (`npm run dev`, a Python app), forwarded automatically |
 | Moonlight app → `<host>` | Full desktop, lowest latency |
 | `ssh -t <user>@<host> t` | Pick a tmux session (same ones as on the laptop) |
@@ -148,7 +149,29 @@ tailnet-only addresses. Claude Code on the laptop already has the `tailscale` CL
   identity (from `tailscale serve`) and only whitelisted start/stop actions.
 - **Power:** lid closed on AC stays awake; on battery it suspends as usual.
 
-## Excalidraw
+## ExcaliDash
+
+`https://<host>.ts.net:8449` is [ExcaliDash](https://github.com/ZimengXiong/ExcaliDash):
+the Excalidraw editor with a drawing list. Drawings are saved **on the laptop**, so every
+device opens the same drawings. There is no sign-in (`AUTH_MODE=disabled`): the tailnet is
+the only way in.
+
+- **Files:** `~/.config/containers/systemd/excalidash.pod`, `excalidash-backend.container`
+  (the API and the SQLite database) and `excalidash-frontend.container` (nginx and the
+  editor). They share the pod's localhost. Starting the frontend starts the rest.
+- **Address:** the pod listens on `127.0.0.1:8449`; `tailnet-ports` serves it as
+  `https://<host>.ts.net:8449`. tailnet-ports rewrites the `Origin` header to
+  `http://localhost:8449`, so `FRONTEND_URL` lists both origins (else saving fails with
+  "CSRF origin mismatch").
+- **Data:** podman volume `excalidash-data` (`dev.db` and its secrets). Version history
+  is kept 30 days (`SNAPSHOT_RETENTION_DAYS`).
+- **Backups:** every day at 04:00 into volume `excalidash-backups`, kept 14 days.
+  Copy them off the laptop: `podman volume export excalidash-backups > excalidash-backups.tar`.
+  A whole-workspace export is in the app: **Settings → Export backup** (`.excalidash` file).
+- **Move a drawing in:** in the old app, **Menu → Save to… / Export** as `.excalidraw`,
+  then in ExcaliDash **Import drawings**.
+
+## Excalidraw (old)
 
 `https://<host>.ts.net:8448` is the official Excalidraw app, run by podman from
 `~/.config/containers/systemd/excalidraw.container` (a quadlet: systemd generates

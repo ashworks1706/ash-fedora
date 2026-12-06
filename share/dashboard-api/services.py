@@ -32,7 +32,8 @@ def sunshine_action(action):
     if not sockets:
         return False
     env = dict(os.environ, HYPRLAND_INSTANCE_SIGNATURE=os.path.basename(os.path.dirname(sockets[-1])))
-    return run("hyprctl", "dispatch", "exec", "sunshine-run", env=env).returncode == 0
+    # Hyprland 0.57+ (Lua): dispatch takes a Lua call, not "exec CMD".
+    return run("hyprctl", "dispatch", 'hl.dsp.exec_cmd("sunshine-run")', env=env).returncode == 0
 
 
 def demo_active():
@@ -58,6 +59,12 @@ def unit(name):
     return {"status": lambda: unit_active(name), "act": lambda a: unit_action(name, a)}
 
 
+def excalidash_action(action):
+    # ExcaliDash is a podman pod of two containers. Starting the frontend starts the
+    # backend and the pod too; stopping the pod stops all of them.
+    return unit_action("excalidash-frontend.service" if action == "start" else "excalidash-pod.service", action)
+
+
 SERVICES = {
     "vscode":   {**unit("code-server.service"), "name": "VS Code", "port": 8444, "local": 8080,
                  "desc": "code-server: projects, terminal and GPU in the browser"},
@@ -69,8 +76,11 @@ SERVICES = {
                  "desc": "llama-swap: one OpenAI-compatible endpoint for every local model"},
     "hermes":   {**unit("hermes-gateway.service"), "name": "Hermes", "port": None, "local": None,
                  "desc": "Hermes agent (Discord bot); local fallback runs on the model server"},
-    "excalidraw": {**unit("excalidraw.service"), "name": "Excalidraw", "port": 8448, "local": 8097,
-                 "desc": "Whiteboard; drawings stay in your browser, save .excalidraw files to keep them"},
+    "excalidash": {"status": lambda: unit_active("excalidash-frontend.service"), "act": excalidash_action,
+                   "name": "ExcaliDash", "port": 8449, "local": 8449,
+                   "desc": "Excalidraw with drawings saved on the laptop: the same drawings on every device"},
+    "excalidraw": {**unit("excalidraw.service"), "name": "Excalidraw (old)", "port": 8448, "local": 8097,
+                   "desc": "The old whiteboard: drawings stay in each browser. Export them, import into ExcaliDash"},
     "drive":    {**unit("gdrive-mount.service"), "name": "Google Drive", "port": None, "local": None,
                  "desc": "rclone mount of your Google Drive at ~/GoogleDrive"},
     "claude":   {**unit("claude-remote.service"), "name": "Claude Code", "port": None, "local": None,

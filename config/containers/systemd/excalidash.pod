@@ -1,0 +1,11 @@
+# ExcaliDash: Excalidraw with drawings saved on the laptop, so every device opens the same ones.
+# One pod, two containers (excalidash-backend, excalidash-frontend) that share localhost.
+# Tailnet: https://<host>.ts.net:8449, made by tailnet-ports from 127.0.0.1:8449 (no tailscale serve).
+# Data: podman volume excalidash-data. Backups: volume excalidash-backups (daily, 14 days).
+# Guide: "ExcaliDash" in docs/REMOTE.md of the ash-fedora repo.
+[Pod]
+PodName=excalidash
+PublishPort=127.0.0.1:8449:8080
+# The frontend's nginx is not root but listens on port 80 too. Docker allows that by
+# default; podman needs this (it only applies inside the pod's own network namespace).
+PodmanArgs=--sysctl=net.ipv4.ip_unprivileged_port_start=0

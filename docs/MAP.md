@@ -33,7 +33,9 @@ power on
 systemd --user (starts at boot, because "linger" is on; no login needed)
 ├─ tmux, dashboard-api, web-terminal, web-terminal-theme, tailnet-ports, taildrop-receive,
 │  moonlight-web, code-server, claude-remote, internal-mic-quality, gdrive-mount, llama-swap
-├─ excalidraw (a podman container, from config/containers/systemd/excalidraw.container)
+├─ excalidash-pod, excalidash-backend, excalidash-frontend (ExcaliDash: one podman pod,
+│  from config/containers/systemd/excalidash.pod and excalidash-*.container)
+├─ excalidraw (the old whiteboard; podman, from config/containers/systemd/excalidraw.container)
 ├─ box-egress (podman container: the web proxy for box sandboxes), box-reap.timer
 ├─ box-app-NAME (one podman container per app made with `box run`)
 └─ hermes-gateway (Hermes agent; lives in ~/.hermes, not in this repo)
@@ -54,7 +56,8 @@ To see the log, run `journalctl --user -u NAME`. To restart, run `systemctl --us
 | `web-terminal-theme` | Restarts `web-terminal` when light/dark mode changes | – | – | the unit file |
 | `code-server` | VS Code in the browser | 8080 | `https://<host>:8444` | `~/.config/code-server/config.yaml` |
 | `moonlight-web` | The full desktop in a browser (a Moonlight client) | 8090 | `https://<host>:10000` | the unit file |
-| `excalidraw` | Excalidraw whiteboard (podman container) | 8097 | `https://<host>:8448` | `~/.config/containers/systemd/excalidraw.container` |
+| `excalidash-*` | ExcaliDash: Excalidraw with drawings saved on the laptop (podman pod) | 8449 | `https://<host>:8449` (tailnet-ports) | `~/.config/containers/systemd/excalidash*` |
+| `excalidraw` | The old Excalidraw: drawings stay in each browser (podman container) | 8097 | `https://<host>:8448` | `~/.config/containers/systemd/excalidraw.container` |
 | `llama-swap` | Local AI models behind one OpenAI-style API | 8100 | `https://<host>:8100` | `~/.config/llm/llama-swap.yaml` |
 | `tailnet-ports` | Makes any localhost server reachable at `https://<host>:PORT` | 1024–32767 | same port | `~/.local/bin/tailnet-ports` |
 | `tmux` | The tmux server that kitty, SSH and the web terminal share | – | – | `~/.tmux.conf` |

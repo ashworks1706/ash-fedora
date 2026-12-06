@@ -60,6 +60,9 @@ done
 copy "$CFG/systemd/user/code-server.service.d/priority.conf" config/systemd/user/code-server.service.d/priority.conf
 copy "$CFG/systemd/user/code-server.service.d/python-tools.conf" config/systemd/user/code-server.service.d/python-tools.conf
 copy "$CFG/containers/systemd/excalidraw.container" config/containers/systemd/excalidraw.container
+copy "$CFG/containers/systemd/excalidash.pod" config/containers/systemd/excalidash.pod
+copy "$CFG/containers/systemd/excalidash-backend.container" config/containers/systemd/excalidash-backend.container
+copy "$CFG/containers/systemd/excalidash-frontend.container" config/containers/systemd/excalidash-frontend.container
 # box (sandboxes and apps): the proxy, its network and the expiry timer. Not box-app-*.container:
 # those are per-machine apps and can hold passwords in Environment= lines.
 copy "$CFG/containers/systemd/box-egress.container"  config/containers/systemd/box-egress.container

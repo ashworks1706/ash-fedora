@@ -156,7 +156,21 @@ the normal one (the laptop stays locked).
 - The virtual monitor stayed after a disconnect: `ipad-display off`.
 - The log: `~/.config/sunshine-ipad/sunshine.log`.
 
-### Excalidraw does not load
+### ExcaliDash does not load or does not save
+
+- `systemctl --user status excalidash-backend excalidash-frontend`, then
+  `journalctl --user -u excalidash-backend -n 40`.
+- Health: `curl http://127.0.0.1:8449/api/health` should say `"database":"ok"`.
+- Start it all again: `systemctl --user restart excalidash-pod && systemctl --user start excalidash-frontend`.
+  (Restarting one container stops the whole pod.)
+- "CSRF origin mismatch" when saving: `FRONTEND_URL` in `excalidash-backend.container`
+  must list `https://<host>.ts.net:8449` and `http://localhost:8449`.
+- The frontend log says `bind() to 0.0.0.0:80 failed`: `excalidash.pod` lost its
+  `PodmanArgs=--sysctl=net.ipv4.ip_unprivileged_port_start=0` line.
+- The backend log says `mkdir: not found`: an unquoted `Environment=` value with spaces or
+  `*`. Quote the whole line, as `"BACKUP_SCHEDULE=0 0 4 * * *"` is.
+
+### Excalidraw (old) does not load
 
 `systemctl --user status excalidraw` (podman runs it). If the image is missing:
 `podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw`.

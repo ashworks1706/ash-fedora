@@ -28,9 +28,16 @@ light_on()   { pgrep -f "^hyprlock .*-c $LIGHT_LOCK" >/dev/null || pgrep -f '^ki
 # Replace the running lock screen with another one, without unlocking. SIGKILL, so the
 # old hyprlock can't release the lock on its way out; Hyprland holds it until the new one starts.
 swap_lock_screen() {
+  # Killing hyprlock is only safe when Hyprland lets a new lock screen take over the
+  # session (misc:allow_session_lock_restore). Without it the session stays stuck.
+  if ! hyprctl getoption misc:allow_session_lock_restore | grep -q 'bool: true'; then
+    echo "laptop-screen: Hyprland's allow_session_lock_restore is off; not swapping the lock screen" >&2
+    exit 1
+  fi
   pkill -KILL -x hyprlock
   sleep 0.3
-  hyprctl dispatch exec "hyprlock --immediate-render --no-fade-in $*" >/dev/null
+  # Hyprland 0.57+ (Lua): dispatch takes a Lua call.
+  hyprctl dispatch "hl.dsp.exec_cmd(\"hyprlock --immediate-render --no-fade-in $*\")" >/dev/null
 }
 
 case "${1:-status}" in
