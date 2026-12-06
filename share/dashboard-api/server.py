@@ -1,10 +1,39 @@
 #!/usr/bin/env python3
-"""API for the remote dashboard: service control, live metrics, image paste.
+"""API for the remote dashboard: service control, live metrics, local AI, links, Room.
 
-Listens on 127.0.0.1 only. `tailscale serve` exposes it at /api on the dashboard and on
-the web terminal, and adds a Tailscale-User-Login header; only this machine's Tailscale
-owner is answered, and changes are only accepted from those two pages. Only whitelisted
-start/stop actions on a fixed set of services exist.
+Listens on 127.0.0.1:8095 only. `tailscale serve` exposes it at /api on the dashboard
+(https://<host>) and on the web terminal (:8445), and adds a Tailscale-User-Login header.
+Only this machine's Tailscale owner is answered (Handler._authorized), and changes (POST)
+are only accepted from those two pages (Origin and X-Dashboard checks in do_POST).
+
+Log:      journalctl --user -u dashboard-api
+Restart:  systemctl --user restart dashboard-api
+
+Sections (search for "# ---" to jump between them):
+  Tailscale identity   who the owner is, the page origins
+  services             SERVICES: the start/stop cards on the dashboard
+  metrics sampler      CPU/GPU/memory/network/thermal history (a background thread)
+  info                 host facts, Tailscale peers, tmux sessions
+  AI (llama-swap)      models, load/unload, token rates
+  links (open-url)     links the laptop opened while locked; finish a login callback
+  room                 camera, mic, speakers (the Room panel)
+  HTTP                 Handler: the routes below
+
+Routes (all under /api):
+  GET  /status                  each service: running or not
+  GET  /info                    host, services, peers, sessions
+  GET  /metrics                 live numbers and 10 minutes of history
+  GET  /ai/models, /ai/status   local AI models and what runs now
+  GET  /links                   recent links from open-url
+  GET  /room                    Room status, volume and use log
+  GET  /room/camera             webcam stream (MJPEG), /room/listen: mic stream (MP3)
+  POST /<service>/start|stop    start or stop a service from SERVICES
+  POST /ai/load/<id>, /ai/unload
+  POST /links/finish            open a localhost login callback on the laptop
+  POST /paste-image             save an image pasted into the web terminal
+  POST /room/talk, /room/play-file      play an uploaded clip or file
+  POST /room/say, /room/play-url        speak text, play a link
+  POST /room/stop, /room/volume         stop sound, set the volume
 """
 import collections
 import glob

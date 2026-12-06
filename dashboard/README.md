@@ -43,6 +43,11 @@ All endpoints require the Tailscale owner identity that `tailscale serve` adds
 | `POST /api/ai/load/<model>` \| `POST /api/ai/unload` | warm a model up / unload all models |
 | `GET /api/links` \| `POST /api/links/finish` | links `open-url` sent while you were away / open a `http://localhost:PORT/...` login callback from the laptop (`{"url": ...}`, loopback only) |
 | `POST /api/paste-image` | used by the web terminal: saves an image, returns its path |
+| `GET /api/room` | Room panel: camera present, lid, what is live, volume, the use log |
+| `GET /api/room/camera` \| `GET /api/room/listen` | webcam as MJPEG / mic as MP3, while the page reads it (10 min cap) |
+| `POST /api/room/talk` \| `POST /api/room/play-file` | play an uploaded clip or sound file on the speakers |
+| `POST /api/room/say` \| `POST /api/room/play-url` | speak `{"text"}` with espeak-ng / play `{"url"}` (http/https) |
+| `POST /api/room/stop` \| `POST /api/room/volume` | stop all sound / set `{"volume": 0..1}` |
 
 The NVIDIA GPU is only queried while it is already awake and the dashboard is open:
 `nvidia-smi` would otherwise wake a sleeping hybrid-laptop dGPU and drain the battery.
@@ -54,5 +59,6 @@ The NVIDIA GPU is only queried while it is already awake and the dashboard is op
 | `app/page.tsx` | Page layout and polling |
 | `components/sections.tsx` | Services, metrics, processes, sessions, devices, commands, docs |
 | `components/Chart.tsx` | Dependency-free SVG area chart |
+| `components/Room.tsx` | The Room panel (camera, mic, speakers) |
 | `lib/api.ts` | Types, polling hook, formatters |
 | `app/globals.css` | Styles (light and dark follow the system) |

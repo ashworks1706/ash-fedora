@@ -1,5 +1,14 @@
 # Troubleshooting
 
+First run `./scripts/doctor.sh`. [MAP.md](MAP.md) shows where each part's file and
+log is. The general steps for any service:
+
+```bash
+systemctl --user status NAME          # running? last log lines
+journalctl --user -u NAME -n 50       # more of its log
+systemctl --user restart NAME
+```
+
 ## Desktop
 
 ### Hyprland does not load after config changes
@@ -30,6 +39,19 @@ Otherwise make sure the login keyring password matches your user password
 `/etc/systemd/user.conf` on this machine sets `DefaultTimeoutStartSec=5s`. Services that
 report readiness (`Type=notify` or `forking`, e.g. `gdrive-mount`, `tmux`) can need longer;
 give them `TimeoutStartSec=90` in their unit (both already have it).
+
+### `nvidia-powerd.service` failed
+
+nvidia-powerd adjusts the NVIDIA GPU's power on laptops that support Dynamic Boost.
+When it fails at boot ("start-limit-hit"), the GPU still works, without that boost.
+If `journalctl -b -u nvidia-powerd` shows it is not supported, turn it off:
+`sudo systemctl disable --now nvidia-powerd`.
+
+### Log full of `plasma-browser-integration-host` crashes
+
+A browser extension (KDE "Plasma Integration") starts that program, and it can't run
+outside KDE Plasma. Remove the extension from the browser, or remove the program:
+`sudo dnf remove plasma-browser-integration`.
 
 ### Google Drive folder is empty
 
@@ -95,6 +117,38 @@ After a Python extension update, restart code-server from the dashboard.
 
 A first-time Funnel name can take up to ~10 minutes to appear in public DNS. Test from
 a phone with Wi-Fi and Tailscale off.
+
+### Room panel: no picture or no sound
+
+- **No picture:** the lid is closed, or another app uses the camera (a video call), or
+  another page already watches it. `ffmpeg -f v4l2 -list_formats all -i /dev/video0`
+  shows whether the camera answers.
+- **No sound from Listen:** the mic is the default PipeWire source; `wpctl status` shows
+  it under Sources, and the dashboard needs HTTPS (it has it) for the browser to play.
+- **Hold to talk does nothing:** the browser must allow the microphone for the dashboard
+  page (Safari: aA → Website Settings → Microphone).
+- **Speakers silent:** check the volume in the panel, and `wpctl status` for the default sink.
+- The red notice stays on the laptop screen: it goes when the stream ends, or after 10
+  minutes; `hyprctl dismissnotify` clears it.
+- The log of every use: `~/.local/state/dashboard/room.log`.
+
+### iPad screen: Moonlight can't find or pair the iPad host
+
+- Both Sunshine instances must run: `pgrep -af sunshine` shows `sunshine` and
+  `sunshine …/sunshine-ipad/sunshine.conf`. If not, restart them with
+  `pkill sunshine; hyprctl dispatch exec sunshine-run`.
+- Add the host as `ash-fedora:48089` (or the Tailscale IP with `:48089`).
+- `ipad-display pair PIN` says "No pairing is waiting": run it while Moonlight still
+  shows the PIN.
+- The virtual monitor stayed after a disconnect: `ipad-display off`.
+- The log: `~/.config/sunshine-ipad/sunshine.log`.
+
+### Excalidraw does not load
+
+`systemctl --user status excalidraw` (podman runs it). If the image is missing:
+`podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw`.
+Pull from `mirror.gcr.io`: Docker Hub refuses podman here because of an old login in
+`~/.docker/config.json`.
 
 ### Dashboard says it can't reach the API
 

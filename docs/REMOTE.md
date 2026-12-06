@@ -38,7 +38,7 @@ Pair Moonlight (iPhone app) and Moonlight Web once via Sunshine's web UI at
 | `demo PORT` | Share `localhost:PORT` publicly over HTTPS until Ctrl+C |
 | `remote-off` / `remote-on` | Turn all remote access off (stays off) / back on |
 | `asu-vpn [on\|off\|status]` | ASU VPN from any terminal: `on` opens Cisco Secure Client on the laptop; sign in + Duo through Desktop (ASU SSO only works in that window) |
-| `open-url URL` | The default browser: Brave at the laptop; when it's locked (or on SSH) sends the link to your devices instead |
+| `open-url URL` | The default browser: Brave at the laptop; when it's locked (or on SSH) puts the link in **Links** on the dashboard instead |
 | `kitty-tmux` | kitty's shell: reattach to a free tmux session |
 
 ## Web terminal
@@ -158,6 +158,37 @@ a file and later saves go back into it. Put the files in a synced folder to use 
 other devices. The image comes from `mirror.gcr.io`; update it with
 `podman pull mirror.gcr.io/excalidraw/excalidraw:latest && systemctl --user restart excalidraw`.
 
+## Room: camera, microphone and speakers
+
+The **Room** panel on the dashboard uses the laptop's own camera, mic and speakers:
+
+- **Watch** shows the webcam. **Listen** plays the mic (a few seconds behind).
+- **Hold to talk** records your phone's or Mac's mic and plays it on the speakers when
+  you let go. **Say** speaks typed text. **Play** plays a sound file or an http(s) link.
+- Nothing streams until you press a button. Closing the page stops it, and every stream
+  stops after 10 minutes. While the camera or mic is live, the laptop shows a red notice
+  at the top of the screen, and the webcam light is on.
+- Every use is listed under the panel and in `~/.local/state/dashboard/room.log`.
+
+It is part of the dashboard API (the "room" section of `server.py`), which runs ffmpeg
+for the camera and mic, and ffplay and espeak-ng for sound. The camera is in the lid: with
+the lid closed it sees nothing. Only one page can watch the camera at a time.
+
+## iPad as a second screen
+
+The iPad can be a second monitor for Hyprland, over Moonlight:
+
+1. In Moonlight on the iPad, add the host `ash-fedora:48089` (the second Sunshine).
+2. Moonlight shows a PIN. On the laptop, run `ipad-display pair PIN`.
+3. Open **Second screen**. A virtual monitor appears to the right of the laptop screen;
+   move windows or workspaces to it. When you quit, it goes away and its windows move back.
+
+The parts: `ipad-display` (local-bin) adds and removes the virtual monitor (`IPAD`).
+A second Sunshine instance, configured in `~/.config/sunshine-ipad/`, streams only that
+monitor; `sunshine-run` starts it with the main one. Its size is in
+`~/.config/ipad-display.conf` (`IPAD_SIZE=2360x1640`, `IPAD_SCALE=2`; a 13-inch iPad Pro
+is `2752x2064`). Its log is `~/.config/sunshine-ipad/sunshine.log`.
+
 ## Ports
 
 | Port | Bound to | Exposed as |
@@ -169,6 +200,7 @@ other devices. The image comes from `mirror.gcr.io`; update it with
 | 8100 | llama-swap (local AI) | `:8100` (tailnet, API key required) |
 | 8095 | dashboard API | `/api` on `:443` and `:8445` (tailnet) |
 | 47984–48010 | Sunshine | Tailscale interface only (firewall) |
+| 48084–48110 | Sunshine for the iPad screen | Tailscale interface only (firewall) |
 | 40000–40100/udp | Moonlight Web WebRTC | Tailscale interface only |
 | 1024–32767 | your localhost-only servers | same port, HTTPS (tailnet), via `tailnet-ports` (Caddy) |
 | any | `demo PORT` | `:8443` (**public**, while running) |

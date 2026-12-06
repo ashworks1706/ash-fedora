@@ -77,7 +77,23 @@ if command -v tailscale >/dev/null 2>&1; then
     fi
   done
   pgrep -x sunshine >/dev/null && ok "sunshine" || echo "[info] sunshine not running (starts with Hyprland)"
+  if [[ -f "$XDG_CONFIG_HOME/sunshine-ipad/sunshine.conf" ]]; then
+    pgrep -f 'sunshine .*sunshine-ipad' >/dev/null && ok "sunshine (iPad screen)" \
+      || warn "the iPad Sunshine instance is not running (it starts with sunshine-run)"
+  fi
+  for tool in ffmpeg ffplay espeak-ng wpctl; do   # the dashboard's Room panel
+    command -v "$tool" >/dev/null 2>&1 || warn "$tool missing: the Room panel needs it"
+  done
 fi
+
+echo
+echo "Machine"
+used="$(df --output=pcent / | tail -1 | tr -dc '0-9')"
+[[ "$used" -lt 90 ]] && ok "disk ${used}% used" || warn "disk ${used}% used: see docs/MAINTENANCE.md, 'Free disk space'"
+failed="$(systemctl --user --failed --no-legend | awk '{print $2}' | tr '\n' ' ')"
+[[ -z "${failed// }" ]] && ok "no failed user services" || warn "failed user services: $failed(journalctl --user -u NAME)"
+failed="$(systemctl --failed --no-legend | awk '{print $2}' | tr '\n' ' ')"
+[[ -z "${failed// }" ]] && ok "no failed system services" || warn "failed system services: $failed(journalctl -u NAME)"
 
 echo
 if [[ "$errors" -gt 0 ]]; then

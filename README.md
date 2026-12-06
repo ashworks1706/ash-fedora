@@ -14,12 +14,21 @@ remote-access packages are separate, opt-in steps.
 |---|---|
 | **Desktop** | Hyprland + [Quickshell `ii`](config/quickshell) bar and widgets, cheatsheet on `Super+/`, custom keybinds |
 | **Terminal** | kitty + tmux: every window is a tmux session that survives closing kitty, SSH drops and reboots. kitty and the web terminal follow the desktop's light/dark setting |
-| **Remote access** | Over Tailscale, from anywhere: VS Code, a terminal, an Excalidraw whiteboard and the full desktop **in the browser**, Moonlight streaming, SSH, file sending, public demo links. [Guide](docs/REMOTE.md) |
+| **Remote access** | Over Tailscale, from anywhere: VS Code, a terminal, an Excalidraw whiteboard and the full desktop **in the browser**, Moonlight streaming, the iPad as a second screen, SSH, file sending, public demo links. [Guide](docs/REMOTE.md) |
 | **Local AI** | One OpenAI-compatible endpoint (llama-swap + llama.cpp with CUDA) for chat, your projects and Hermes; models swap and unload automatically. [Guide](docs/AI.md) |
-| **Dashboard** | A Next.js home page for the machine: services with start/stop, live CPU/GPU/memory/network/thermal graphs, processes, sessions, devices. [Details](dashboard/README.md) |
+| **Dashboard** | A Next.js home page for the machine: services with start/stop, live CPU/GPU/memory/network/thermal graphs, processes, sessions, devices, and the Room panel (laptop camera, mic and speakers). [Details](dashboard/README.md) |
 | **Laptop tweaks** | Lid closed on AC stays awake, auto-login to a locked desktop, backlight fix, journal cap |
 | **Claude Code** | One global [CLAUDE.md](home/.claude/CLAUDE.md) and 25 skills for design, writing, diagrams, code organization and debugging, installed to `~/.claude`. [Details](docs/CLAUDE.md) |
 | **Tooling** | Installer with backups and rollback, health check, one-command sync back into this repo with secret scanning |
+
+## Where to look first
+
+| You want to | Read |
+|---|---|
+| Find a part: what runs, its file, its log, how to restart it | [docs/MAP.md](docs/MAP.md) |
+| Fix something that broke | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
+| Update the laptop, free disk space, save changes to this repo | [docs/MAINTENANCE.md](docs/MAINTENANCE.md) |
+| Check everything at once | `./scripts/doctor.sh` |
 
 ## Quick start
 
@@ -55,6 +64,7 @@ config/              → ~/.config
   containers/systemd/  podman quadlets: Excalidraw
   llm/                 llama-swap model config (API key stays in ~/.config/llm/env)
   sunshine/            stream host settings (AMD VAAPI encoder)
+  sunshine-ipad/       the second Sunshine, for the iPad screen
   code-server/         config template (password generated per machine)
 home/.tmux.conf      → ~/.tmux.conf
 home/.claude/        → ~/.claude          Claude Code: global CLAUDE.md and skills
@@ -70,7 +80,9 @@ docs/                  guides
 
 | Doc | For |
 |---|---|
-| [docs/REMOTE.md](docs/REMOTE.md) | Remote access: addresses, commands, how the pieces fit, performance |
+| [docs/MAP.md](docs/MAP.md) | Every running part: how it starts, its port, file, log and restart command |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | Monthly routine, after-update checks, freeing disk space, undo |
+| [docs/REMOTE.md](docs/REMOTE.md) | Remote access: addresses, commands, Room panel, iPad screen, how the pieces fit, performance |
 | [docs/CLAUDE.md](docs/CLAUDE.md) | Claude Code: global rules and the skills it ships, with sources |
 | [docs/AI.md](docs/AI.md) | Local AI server: models, endpoint, pointing projects and Hermes at it |
 | [dashboard/README.md](dashboard/README.md) | Dashboard: build, develop, API reference |

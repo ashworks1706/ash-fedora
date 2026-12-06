@@ -1,0 +1,129 @@
+# Map: what runs where
+
+Use this page to find a part of the setup when something is wrong. It lists each
+running part, how it starts, its files, its log and how to restart it. Fixes for known
+problems are in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+`<host>` is the laptop's Tailscale name, `ash-fedora.tail15e2eb.ts.net`.
+
+## Start here when something is wrong
+
+```bash
+./scripts/doctor.sh                       # health check: tools, services, placeholders
+systemctl --user --failed                 # user services that failed
+systemctl --failed                        # system services that failed
+journalctl --user -u NAME -n 50           # the last 50 log lines of user service NAME
+journalctl --user -u NAME -f              # follow its log live
+systemctl --user restart NAME             # restart it
+tailscale serve status                    # which https://<host>:PORT goes to which local port
+remote-on                                 # put all remote access back as it should be
+```
+
+## How it starts
+
+```
+power on
+└─ auto-login on tty1 (system/etc/systemd/system/getty@tty1.service.d/autologin.conf)
+   └─ fish login shell → config/fish/conf.d/hyprland-autostart.fish
+      └─ start-hyprland (local-bin) → Hyprland
+         ├─ hyprlock (locks the screen at once; config/hypr/custom/execs.conf)
+         ├─ Quickshell "ii" (bar, sidebars, cheatsheet)
+         └─ sunshine-run (local-bin): Sunshine for Moonlight and, if configured, the iPad screen
+
+systemd --user (starts at boot, because "linger" is on; no login needed)
+├─ tmux, dashboard-api, web-terminal, web-terminal-theme, tailnet-ports, taildrop-receive,
+│  moonlight-web, code-server, claude-remote, internal-mic-quality, gdrive-mount, llama-swap
+├─ excalidraw (a podman container, from config/containers/systemd/excalidraw.container)
+└─ hermes-gateway (Hermes agent; lives in ~/.hermes, not in this repo)
+
+tailscaled (system service) publishes the local ports on the tailnet (tailscale serve)
+```
+
+## Services
+
+User services: their unit files are in `~/.config/systemd/user/` (repo: `config/systemd/user/`).
+To see the log, run `journalctl --user -u NAME`. To restart, run `systemctl --user restart NAME`.
+
+| Service (NAME) | What it does | Local port | Tailnet address | Main file |
+|---|---|---|---|---|
+| `dashboard-api` | The dashboard's backend: service start/stop, metrics, AI models, links, Room | 8095 | `https://<host>/api` | `~/.local/share/dashboard-api/server.py` |
+| (static files) | The dashboard page itself | – | `https://<host>` | `~/.local/share/dashboard/` (built from `dashboard/`) |
+| `web-terminal` | ttyd: a terminal in the browser, attached to tmux | 7681 | `https://<host>:8445` | `~/.local/share/web-terminal/run.sh` |
+| `web-terminal-theme` | Restarts `web-terminal` when light/dark mode changes | – | – | the unit file |
+| `code-server` | VS Code in the browser | 8080 | `https://<host>:8444` | `~/.config/code-server/config.yaml` |
+| `moonlight-web` | The full desktop in a browser (a Moonlight client) | 8090 | `https://<host>:10000` | the unit file |
+| `excalidraw` | Excalidraw whiteboard (podman container) | 8097 | `https://<host>:8448` | `~/.config/containers/systemd/excalidraw.container` |
+| `llama-swap` | Local AI models behind one OpenAI-style API | 8100 | `https://<host>:8100` | `~/.config/llm/llama-swap.yaml` |
+| `tailnet-ports` | Makes any localhost server reachable at `https://<host>:PORT` | 1024–32767 | same port | `~/.local/bin/tailnet-ports` |
+| `tmux` | The tmux server that kitty, SSH and the web terminal share | – | – | `~/.tmux.conf` |
+| `taildrop-receive` | Saves files sent with Taildrop to `~/Downloads` | – | – | the unit file |
+| `claude-remote` | Claude Code Remote Control | – | – | the unit file |
+| `gdrive-mount` | Google Drive at `~/GoogleDrive` (rclone) | – | – | the unit file |
+| `internal-mic-quality` | Sets the internal mic's hardware gain at boot | – | – | `~/.local/bin/internal-mic-quality` |
+| `hermes-gateway` | Hermes agent (Discord bot) | – | – | `~/.hermes/config.yaml` (not in this repo) |
+
+Started by Hyprland, not by systemd. Their logs are files, not the journal:
+
+| Program | What it does | Ports | Config | Log |
+|---|---|---|---|---|
+| Sunshine (main) | Streams the laptop screen to Moonlight | 47984–48010 | `~/.config/sunshine/` | `~/.config/sunshine/sunshine.log` |
+| Sunshine (iPad) | Streams the virtual iPad screen | 48084–48110 | `~/.config/sunshine-ipad/` | `~/.config/sunshine-ipad/sunshine.log` |
+| Quickshell `ii` | Bar, sidebars, cheatsheet | – | `~/.config/quickshell/ii/` | `qs -c ii` output; `coredumpctl list quickshell` |
+
+## Commands (local-bin → `~/.local/bin`)
+
+Each script starts with a comment that tells what it does and how to use it.
+
+| Command | Does |
+|---|---|
+| `t [NAME]` | Attach to a tmux session (from SSH: `ssh -t ash@ash-fedora t`) |
+| `kitty-tmux` | kitty's shell: reattaches to a free tmux session |
+| `tmux-server-start` | Starts the tmux server (run by `tmux.service`) |
+| `start-hyprland` | Starts Hyprland from the tty1 login |
+| `sunshine-run` | Runs Sunshine (and the iPad instance) and restarts it after a crash |
+| `ipad-display on\|off\|status\|pair PIN` | The virtual iPad monitor; `pair` enters Moonlight's PIN |
+| `remote-on` / `remote-off` | Turn all remote access on / off (off stays off after reboots) |
+| `demo PORT` | Share `localhost:PORT` publicly until Ctrl+C |
+| `tailnet-ports` | Run by `tailnet-ports.service` (see above) |
+| `open-url URL` | Default browser; when the laptop is locked, the link goes to Links on the dashboard |
+| `asu-vpn on\|off\|status` | ASU VPN (Cisco Secure Client) |
+| `internal-mic-quality` | Run by `internal-mic-quality.service` |
+| `code-server-python-tools` | Run before code-server starts: Python tools for its Python extension |
+
+## The dashboard API (server.py)
+
+`~/.local/share/dashboard-api/server.py` is one Python file in sections. Each section
+starts with a line `# ------ NAME`. The list of sections and every route is at the top of the
+file. Requests come only through `tailscale serve`, which adds the
+`Tailscale-User-Login` header. The API answers only the laptop's owner. It accepts
+changes (POST) only from the dashboard and web terminal pages.
+
+The Room panel's log of who watched, listened or played sound is
+`~/.local/state/dashboard/room.log` (one JSON line per use).
+
+## Files that are not in the repo, on purpose
+
+| File | Holds |
+|---|---|
+| `~/.config/sunshine/sunshine_state.json`, `~/.config/sunshine-ipad/sunshine_state.json` | Sunshine web login and paired devices |
+| `~/.config/sunshine-ipad/webui.env` | The iPad instance's web login (used by `ipad-display pair`) |
+| `~/.config/code-server/config.yaml` | code-server password |
+| `~/.config/llm/env` | llama-swap API key |
+| `~/.config/quickshell/ii/secrets/` | GitHub token for the bar widget |
+| `~/.hermes/` | Hermes agent: config, tokens, Discord patch |
+
+## Ports at a glance
+
+| Port | Who |
+|---|---|
+| 443 | Dashboard (`tailscale serve` → static files and 8095) |
+| 7681 → 8445 | Web terminal |
+| 8080 → 8444 | VS Code |
+| 8090 → 10000 | Moonlight Web |
+| 8095 | Dashboard API |
+| 8097 → 8448 | Excalidraw |
+| 8100 | Local AI (llama-swap) |
+| 8443 | `demo PORT` (public, only while it runs) |
+| 47984–48010 | Sunshine (main) |
+| 48084–48110 | Sunshine (iPad) |
+| 40000–40100/udp | Moonlight Web video |

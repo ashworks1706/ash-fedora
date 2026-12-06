@@ -69,9 +69,12 @@ fi
 step "5. Firewall: Sunshine/Moonlight reachable over Tailscale only"
 sudo firewall-cmd --permanent --zone=trusted --add-interface=tailscale0
 default_zone=$(firewall-cmd --get-default-zone)
-for proto in tcp udp; do
-  sudo firewall-cmd --permanent --zone="$default_zone" \
-    --add-rich-rule="rule port port=\"47984-48010\" protocol=\"$proto\" reject" 2>/dev/null || true
+# 47984-48010: the main Sunshine. 48084-48110: the second one, for the iPad screen.
+for ports in 47984-48010 48084-48110; do
+  for proto in tcp udp; do
+    sudo firewall-cmd --permanent --zone="$default_zone" \
+      --add-rich-rule="rule port port=\"$ports\" protocol=\"$proto\" reject" 2>/dev/null || true
+  done
 done
 sudo firewall-cmd --reload
 

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
+# Start Hyprland from the tty1 auto-login (config/fish/conf.d/hyprland-autostart.fish runs it).
+# Fedora's own /usr/bin/start-hyprland crashed on this setup with
+# "std::system_error (Resource deadlock avoided)", so this one sets the session
+# variables itself and runs Hyprland directly.
 set -euo pipefail
 
-# Workaround: Fedora's /usr/bin/start-hyprland currently crashes on this setup
-# with std::system_error (Resource deadlock avoided).
 
 # Ensure user systemd and dbus know we're on a Wayland Hyprland session.
 export XDG_CURRENT_DESKTOP=Hyprland
