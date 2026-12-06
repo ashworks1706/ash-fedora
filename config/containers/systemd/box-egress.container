@@ -1,0 +1,28 @@
+# box egress: the filtering web proxy for sandboxes made with `box sandbox new --internet`.
+# It is on the closed box-sandbox network and on the normal one, and passes on web traffic
+# to public addresses only (never this laptop, your tailnet or your home network).
+# Code: ~/.local/share/box/egress_proxy.py   Log: journalctl --user -u box-egress
+[Unit]
+Description=box egress proxy for sandboxes
+
+[Container]
+ContainerName=box-egress
+Image=mirror.gcr.io/library/python:3.13-slim
+Exec=python3 -u /box/egress_proxy.py
+Volume=%h/.local/share/box/egress_proxy.py:/box/egress_proxy.py:ro,Z
+Network=box-sandbox.network:ip=10.89.50.2
+Network=podman
+# Public name servers for the proxy's own lookups (the sandbox network has no DNS).
+DNS=1.1.1.1
+DNS=9.9.9.9
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+RestartSec=5
+MemoryHigh=64M
+
+[Install]
+WantedBy=default.target

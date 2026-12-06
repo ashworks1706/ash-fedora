@@ -1,0 +1,14 @@
+[Unit]
+Description=Restart the web terminal when the light/dark setting changes
+After=web-terminal.service
+
+[Service]
+# gsettings monitor prints a line on each change of color-scheme; restart ttyd so it
+# picks the matching colors (tmux keeps the session; the page reconnects).
+ExecStart=/usr/bin/bash -c 'gsettings monitor org.gnome.desktop.interface color-scheme | while read -r _; do systemctl --user restart web-terminal.service; done'
+Restart=on-failure
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=default.target

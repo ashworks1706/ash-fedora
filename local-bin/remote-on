@@ -10,7 +10,7 @@ run rm -f "$HOME/.config/remote-off"
 run sudo systemctl enable --now tailscaled
 [ $DRY = 1 ] || sleep 2
 run tailscale up
-run systemctl --user enable --now code-server moonlight-web dashboard-api taildrop-receive web-terminal llama-swap ntfy tailnet-ports
+run systemctl --user enable --now code-server moonlight-web dashboard-api taildrop-receive web-terminal web-terminal-theme llama-swap tailnet-ports
 [ -f "$HOME/.config/systemd/user/claude-remote.service" ] && run systemctl --user enable --now claude-remote
 run tailscale serve --bg --https=443 "$HOME/.local/share/dashboard"
 run tailscale serve --bg --https=443 --set-path /api http://127.0.0.1:8095
@@ -18,13 +18,14 @@ run tailscale serve --bg --https=8444 http://127.0.0.1:8080
 run tailscale serve --bg --https=10000 http://127.0.0.1:8090
 run tailscale serve --bg --https=8445 http://127.0.0.1:7681
 run tailscale serve --bg --https=8100 http://127.0.0.1:8100
-run tailscale serve --bg --https=8447 http://127.0.0.1:2586
+run systemctl --user start excalidash-frontend   # ExcaliDash pod (podman quadlet; starts the backend too). tailnet-ports serves :8449
 run tailscale serve --bg --https=8445 --set-path /fonts "$HOME/.local/share/web-terminal/fonts"
 run tailscale serve --bg --https=8445 --set-path /api http://127.0.0.1:8095
 if ! pgrep -x sunshine >/dev/null; then
   sig=$(ls -t "/run/user/$UID/hypr/" 2>/dev/null | head -1)
   if [ -n "$sig" ]; then
-    run env HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl dispatch exec sunshine-run
+    # Hyprland 0.57+ (Lua): dispatch takes a Lua call.
+    run env HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl dispatch 'hl.dsp.exec_cmd("sunshine-run")'
   else
     echo "Hyprland isn't running; Sunshine will start when you log in."
   fi

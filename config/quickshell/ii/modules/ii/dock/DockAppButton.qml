@@ -39,7 +39,7 @@ DockButton {
         }
 
         // Last-resort fallback: try to execute the appId directly.
-        Hyprland.dispatch(`exec ${appToplevel.appId}`);
+        Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(String(appToplevel.appId))})`);
     }
 
     Loader {

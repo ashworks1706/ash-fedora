@@ -67,7 +67,7 @@ if command -v tailscale >/dev/null 2>&1; then
   state="$(tailscale status --json 2>/dev/null | jq -r .BackendState 2>/dev/null)"
   [[ "$state" == "Running" ]] && ok "Tailscale running" || warn "Tailscale is ${state:-not running} (remote-on)"
   [[ -e "$HOME/.config/remote-off" ]] && echo "[info] remote-off is active (remote-on to restore)"
-  for unit in tmux dashboard-api web-terminal taildrop-receive code-server moonlight-web llama-swap ntfy gdrive-mount claude-remote; do
+  for unit in tmux dashboard-api web-terminal web-terminal-theme excalidash-backend excalidash-frontend taildrop-receive code-server moonlight-web llama-swap gdrive-mount claude-remote; do
     if systemctl --user is-active --quiet "$unit"; then
       ok "$unit"
     elif systemctl --user is-enabled --quiet "$unit" 2>/dev/null; then
@@ -77,7 +77,72 @@ if command -v tailscale >/dev/null 2>&1; then
     fi
   done
   pgrep -x sunshine >/dev/null && ok "sunshine" || echo "[info] sunshine not running (starts with Hyprland)"
+  if [[ -f "$XDG_CONFIG_HOME/sunshine-ipad/sunshine.conf" ]]; then
+    pgrep -f 'sunshine .*sunshine-ipad' >/dev/null && ok "sunshine (iPad screen)" \
+      || warn "the iPad Sunshine instance is not running (it starts with sunshine-run)"
+  fi
+  for tool in ffmpeg ffplay espeak-ng wpctl v4l2-ctl brightnessctl; do   # the dashboard's Laptop panel
+    command -v "$tool" >/dev/null 2>&1 || warn "$tool missing: the Laptop panel needs it"
+  done
 fi
+
+if command -v box >/dev/null 2>&1; then
+  echo
+  echo "box (sandboxes and apps)"
+  command -v krun >/dev/null 2>&1 && ok "sandboxes are virtual machines (crun-krun)" \
+    || warn "sandboxes are plain containers: sudo dnf install crun-krun for virtual machines"
+  systemctl --user is-active --quiet box-reap.timer && ok "box-reap.timer (removes expired sandboxes)" \
+    || warn "box-reap.timer is not running: systemctl --user enable --now box-reap.timer"
+  systemctl --user is-active --quiet box-egress && ok "box-egress (proxy for --internet sandboxes)" \
+    || echo "[info] box-egress not running (box sandbox new --internet starts it)"
+  for app in $(box apps 2>/dev/null | awk '$2=="stopped"{print $1}'); do
+    warn "box app $app is stopped (box logs $app)"
+  done
+fi
+
+echo
+echo "Desktop and GPU"
+# Read the GPU's sleep state first: nvidia-smi itself wakes the GPU up.
+gpu_state="$(cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status 2>/dev/null)"
+sig="$(ls -t "/run/user/$UID/hypr/" 2>/dev/null | head -1)"
+if [[ -n "$sig" ]] && pgrep -x Hyprland >/dev/null; then
+  export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+  cfg_errors="$(hyprctl configerrors 2>/dev/null | tr -d '[:space:]')"
+  [[ -z "$cfg_errors" ]] && ok "Hyprland config has no errors" \
+    || warn "Hyprland config errors: hyprctl configerrors (see TROUBLESHOOTING.md, 'After a Hyprland update')"
+  pgrep -x qs >/dev/null && ok "bar (quickshell ii) running" || warn "bar not running: Ctrl+Super+R, or: qs -c ii &"
+  pgrep -x hypridle >/dev/null && ok "hypridle running (idle lock)" || warn "hypridle not running: the screen will not lock when idle"
+  if tr '\0' '\n' < "/proc/$(pgrep -xo Hyprland)/environ" | grep -q '^AQ_DRM_DEVICES=/dev/dri/amd-igpu'; then
+    ok "Hyprland draws on the AMD iGPU (AQ_DRM_DEVICES)"
+  else
+    warn "Hyprland was started without AQ_DRM_DEVICES: the NVIDIA GPU cannot sleep. Log out and in (config/hypr/custom/env.lua)"
+  fi
+else
+  echo "[info] Hyprland is not running here; desktop checks skipped"
+fi
+if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
+  ok "NVIDIA driver loaded ($(nvidia-smi --query-gpu=driver_version --format=csv,noheader))"
+  [[ "$gpu_state" == "suspended" ]] && ok "NVIDIA GPU asleep when idle" \
+    || echo "[info] NVIDIA GPU is $gpu_state (asleep only when nothing uses it: nvidia-smi lists users)"
+else
+  warn "NVIDIA driver not loaded: see docs/MAINTENANCE.md, 'After a system update'"
+fi
+if systemctl is-enabled --quiet thermald 2>/dev/null && grep -q AuthenticAMD /proc/cpuinfo; then
+  warn "thermald is enabled but only supports Intel CPUs (it exits at boot): sudo systemctl disable thermald"
+fi
+if systemctl --user is-active --quiet gdrive-mount; then
+  timeout 10 ls "$HOME/GoogleDrive" >/dev/null 2>&1 && ok "Google Drive mount answers" \
+    || warn "Google Drive mount hangs: systemctl --user restart gdrive-mount"
+fi
+
+echo
+echo "Machine"
+used="$(df --output=pcent / | tail -1 | tr -dc '0-9')"
+[[ "$used" -lt 90 ]] && ok "disk ${used}% used" || warn "disk ${used}% used: see docs/MAINTENANCE.md, 'Free disk space'"
+failed="$(systemctl --user --failed --no-legend | awk '{print $2}' | tr '\n' ' ')"
+[[ -z "${failed// }" ]] && ok "no failed user services" || warn "failed user services: $failed(journalctl --user -u NAME)"
+failed="$(systemctl --failed --no-legend | awk '{print $2}' | tr '\n' ' ')"
+[[ -z "${failed// }" ]] && ok "no failed system services" || warn "failed system services: $failed(journalctl -u NAME)"
 
 echo
 if [[ "$errors" -gt 0 ]]; then

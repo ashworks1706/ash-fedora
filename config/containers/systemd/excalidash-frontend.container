@@ -1,0 +1,20 @@
+# ExcaliDash frontend: the Excalidraw editor and the drawing list (nginx). See excalidash.pod.
+# It sends /api to the backend on the pod's shared localhost.
+# Log: journalctl --user -u excalidash-frontend
+[Unit]
+Description=ExcaliDash frontend (editor)
+Requires=excalidash-backend.service
+After=excalidash-backend.service
+
+[Container]
+ContainerName=excalidash-frontend
+Pod=excalidash.pod
+Image=mirror.gcr.io/zimengxiong/excalidash-frontend:0.7.0
+Environment=BACKEND_URL=127.0.0.1:8000
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

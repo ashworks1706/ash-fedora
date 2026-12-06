@@ -1,0 +1,9 @@
+# The network that `box sandbox new --internet` puts sandboxes on. Internal: it has no
+# route out, and no DNS, so a sandbox can only talk to box-egress (the filtering proxy)
+# at its fixed address 10.89.50.2:3128. See ~/.local/share/box/README.md.
+[Network]
+NetworkName=box-sandbox
+Internal=true
+DisableDNS=true
+Subnet=10.89.50.0/24
+Gateway=10.89.50.1

@@ -35,6 +35,16 @@ backup_file() {
 # Files installed outside the three config trees: repo path -> destination.
 declare -A FILES=(
   [config/kitty/kitty.conf]="$XDG_CONFIG_HOME/kitty/kitty.conf"
+  [config/kitty/current-theme.conf]="$XDG_CONFIG_HOME/kitty/current-theme.conf"
+  [config/kitty/dark-theme.auto.conf]="$XDG_CONFIG_HOME/kitty/dark-theme.auto.conf"
+  [config/kitty/light-theme.auto.conf]="$XDG_CONFIG_HOME/kitty/light-theme.auto.conf"
+  [config/kitty/no-preference-theme.auto.conf]="$XDG_CONFIG_HOME/kitty/no-preference-theme.auto.conf"
+  [config/containers/systemd/excalidash.pod]="$XDG_CONFIG_HOME/containers/systemd/excalidash.pod"
+  [config/containers/systemd/excalidash-backend.container]="$XDG_CONFIG_HOME/containers/systemd/excalidash-backend.container"
+  [config/containers/systemd/excalidash-frontend.container]="$XDG_CONFIG_HOME/containers/systemd/excalidash-frontend.container"
+  [config/containers/systemd/box-egress.container]="$XDG_CONFIG_HOME/containers/systemd/box-egress.container"
+  [config/containers/systemd/box-sandbox.network]="$XDG_CONFIG_HOME/containers/systemd/box-sandbox.network"
+  [config/systemd/user/box-reap.timer]="$XDG_CONFIG_HOME/systemd/user/box-reap.timer"
   [config/fish/conf.d/hyprland-autostart.fish]="$XDG_CONFIG_HOME/fish/conf.d/hyprland-autostart.fish"
   [config/fish/conf.d/llm-keys.fish]="$XDG_CONFIG_HOME/fish/conf.d/llm-keys.fish"
   [config/opencode/opencode.json]="$XDG_CONFIG_HOME/opencode/opencode.json"
@@ -42,17 +52,23 @@ declare -A FILES=(
   [home/.claude/CLAUDE.md]="$HOME/.claude/CLAUDE.md"
   [config/systemd/user/code-server.service.d/priority.conf]="$XDG_CONFIG_HOME/systemd/user/code-server.service.d/priority.conf"
   [config/systemd/user/code-server.service.d/python-tools.conf]="$XDG_CONFIG_HOME/systemd/user/code-server.service.d/python-tools.conf"
-  [config/ntfy/server.yml]="$XDG_CONFIG_HOME/ntfy/server.yml"
   [config/llm/llama-swap.yaml]="$XDG_CONFIG_HOME/llm/llama-swap.yaml"
   [config/sunshine/sunshine.conf]="$XDG_CONFIG_HOME/sunshine/sunshine.conf"
   [config/sunshine/apps.json]="$XDG_CONFIG_HOME/sunshine/apps.json"
-  [share/dashboard-api/server.py]="$SHARE/dashboard-api/server.py"
+  [config/sunshine-ipad/sunshine.conf]="$XDG_CONFIG_HOME/sunshine-ipad/sunshine.conf"
+  [config/sunshine-ipad/apps.json]="$XDG_CONFIG_HOME/sunshine-ipad/apps.json"
   [share/web-terminal/inject.html]="$SHARE/web-terminal/inject.html"
   [share/web-terminal/make-index.sh]="$SHARE/web-terminal/make-index.sh"
   [share/web-terminal/run.sh]="$SHARE/web-terminal/run.sh"
   [share/applications/open-url.desktop]="$SHARE/applications/open-url.desktop"
   [share/code-server/Machine/settings.json]="$SHARE/code-server/Machine/settings.json"
 )
+for module in "$REPO_ROOT"/share/dashboard-api/*.py; do   # the dashboard API: server.py and its modules
+  FILES[share/dashboard-api/$(basename "$module")]="$SHARE/dashboard-api/$(basename "$module")"
+done
+for f in "$REPO_ROOT"/share/box/*; do   # box: sandboxes and apps (see share/box/README.md)
+  FILES[share/box/$(basename "$f")]="$SHARE/box/$(basename "$f")"
+done
 for unit in "$REPO_ROOT"/config/systemd/user/*.service; do
   FILES[config/systemd/user/$(basename "$unit")]="$XDG_CONFIG_HOME/systemd/user/$(basename "$unit")"
 done
@@ -75,6 +91,7 @@ done
 echo "[2/5] Installing configs"
 mkdir -p "$XDG_CONFIG_HOME"
 rsync -a "$REPO_ROOT/config/hypr/" "$XDG_CONFIG_HOME/hypr/"
+rsync -a "$REPO_ROOT/config/matugen/" "$XDG_CONFIG_HOME/matugen/"
 rsync -a "$REPO_ROOT/config/quickshell/" "$XDG_CONFIG_HOME/quickshell/"
 mkdir -p "$XDG_CONFIG_HOME/illogical-impulse"
 install -m 0644 "$REPO_ROOT/config/illogical-impulse/config.json" "$XDG_CONFIG_HOME/illogical-impulse/config.json"

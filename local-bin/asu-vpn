@@ -13,7 +13,7 @@ case "${1:-status}" in
     sig=$(ls -t "/run/user/$UID/hypr/" 2>/dev/null | head -1)
     [ -n "$sig" ] || { echo "Hyprland isn't running; log in on the laptop first." >&2; exit 1; }
     systemctl --user start moonlight-web
-    HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl dispatch exec /opt/cisco/secureclient/bin/vpnui >/dev/null
+    HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl dispatch 'hl.dsp.exec_cmd("/opt/cisco/secureclient/bin/vpnui")' >/dev/null  # Lua syntax (Hyprland 0.57+)
     host=$(tailscale status --json 2>/dev/null | jq -r '.Self.DNSName | rtrimstr(".")')
     echo "Cisco Secure Client is open on the laptop. In Desktop (https://$host:10000):"
     echo "click Connect, sign in, approve Duo. Then check with: asu-vpn" ;;

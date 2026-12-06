@@ -1,0 +1,15 @@
+{
+  "env": {},
+  "apps": [
+    {
+      "name": "Second screen",
+      "image-path": "desktop.png",
+      "prep-cmd": [
+        { "do": "ipad-display on", "undo": "ipad-display off" }
+      ],
+      "auto-detach": "true",
+      "wait-all": "true",
+      "exit-timeout": "5"
+    }
+  ]
+}

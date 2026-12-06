@@ -13,14 +13,22 @@ remote-access packages are separate, opt-in steps.
 | Area | Highlights |
 |---|---|
 | **Desktop** | Hyprland + [Quickshell `ii`](config/quickshell) bar and widgets, cheatsheet on `Super+/`, custom keybinds |
-| **Terminal** | kitty + tmux: every window is a tmux session that survives closing kitty, SSH drops and reboots |
-| **Remote access** | Over Tailscale, from anywhere: VS Code, a terminal and the full desktop **in the browser**, Moonlight streaming, SSH, file sending, public demo links. [Guide](docs/REMOTE.md) |
+| **Terminal** | kitty + tmux: every window is a tmux session that survives closing kitty, SSH drops and reboots. kitty and the web terminal follow the desktop's light/dark setting |
+| **Remote access** | Over Tailscale, from anywhere: VS Code, a terminal, an Excalidraw whiteboard (ExcaliDash, the same drawings on every device) and the full desktop **in the browser**, Moonlight streaming, the iPad as a second screen, SSH, file sending, public demo links. [Guide](docs/REMOTE.md) |
 | **Local AI** | One OpenAI-compatible endpoint (llama-swap + llama.cpp with CUDA) for chat, your projects and Hermes; models swap and unload automatically. [Guide](docs/AI.md) |
-| **Notifications** | Self-hosted ntfy pushes alerts to your phone and browsers: unplugged, crashes, disk, heat, SSH logins, file arrivals, plus `notify` for your own jobs. [Guide](docs/NOTIFY.md) |
-| **Dashboard** | A Next.js home page for the machine: services with start/stop, live CPU/GPU/memory/network/thermal graphs, processes, sessions, devices. [Details](dashboard/README.md) |
+| **Dashboard** | A Next.js home page for the machine: services with start/stop, live CPU/GPU/memory/network/thermal graphs, processes, sessions, devices, and the Laptop panel (camera, mic, speakers and screen of the laptop). [Details](dashboard/README.md) |
 | **Laptop tweaks** | Lid closed on AC stays awake, auto-login to a locked desktop, backlight fix, journal cap |
 | **Claude Code** | One global [CLAUDE.md](home/.claude/CLAUDE.md) and 25 skills for design, writing, diagrams, code organization and debugging, installed to `~/.claude`. [Details](docs/CLAUDE.md) |
 | **Tooling** | Installer with backups and rollback, health check, one-command sync back into this repo with secret scanning |
+
+## Where to look first
+
+| You want to | Read |
+|---|---|
+| Find a part: what runs, its file, its log, how to restart it | [docs/MAP.md](docs/MAP.md) |
+| Fix something that broke | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
+| Update the laptop, free disk space, save changes to this repo | [docs/MAINTENANCE.md](docs/MAINTENANCE.md) |
+| Check everything at once | `./scripts/doctor.sh` |
 
 ## Quick start
 
@@ -36,7 +44,6 @@ Optional:
 ```bash
 ./scripts/setup-remote.sh      # remote access: Tailscale, Sunshine, code-server, dashboard (sudo)
 ./scripts/setup-ai.sh          # local AI server: llama.cpp (CUDA) + llama-swap + models
-./scripts/setup-notify.sh      # push notifications (ntfy) to phone and browsers
 ./scripts/install-system.sh    # laptop tweaks (sudo; --no-autologin to skip auto-login)
 ```
 
@@ -54,13 +61,14 @@ config/              → ~/.config
   illogical-impulse/   ii options (config.json only; credentials stay local)
   kitty/  fish/        terminal and login-shell snippets
   systemd/user/        user services: tmux, dashboard API, web terminal, Moonlight Web, Taildrop, llama-swap
+  containers/systemd/  podman quadlets: ExcaliDash, box
   llm/                 llama-swap model config (API key stays in ~/.config/llm/env)
-  ntfy/                notification server config (secrets stay in ~/.config/ntfy/)
   sunshine/            stream host settings (AMD VAAPI encoder)
+  sunshine-ipad/       the second Sunshine, for the iPad screen
   code-server/         config template (password generated per machine)
 home/.tmux.conf      → ~/.tmux.conf
 home/.claude/        → ~/.claude          Claude Code: global CLAUDE.md and skills
-local-bin/           → ~/.local/bin      t, kitty-tmux, demo, notify, remote-on/off, start-hyprland, …
+local-bin/           → ~/.local/bin      t, kitty-tmux, demo, remote-on/off, start-hyprland, …
 share/               → ~/.local/share    dashboard API, web terminal page and launcher
 system/              → /                 lid, auto-login, backlight, journald (install-system.sh)
 dashboard/             Next.js dashboard source (built by scripts/build-dashboard.sh)
@@ -72,8 +80,9 @@ docs/                  guides
 
 | Doc | For |
 |---|---|
-| [docs/REMOTE.md](docs/REMOTE.md) | Remote access: addresses, commands, how the pieces fit, performance |
-| [docs/NOTIFY.md](docs/NOTIFY.md) | Notifications: subscribing, `notify`, automatic alerts |
+| [docs/MAP.md](docs/MAP.md) | Every running part: how it starts, its port, file, log and restart command |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | Monthly routine, after-update checks, freeing disk space, undo |
+| [docs/REMOTE.md](docs/REMOTE.md) | Remote access: addresses, commands, Laptop panel, iPad screen, how the pieces fit, performance |
 | [docs/CLAUDE.md](docs/CLAUDE.md) | Claude Code: global rules and the skills it ships, with sources |
 | [docs/AI.md](docs/AI.md) | Local AI server: models, endpoint, pointing projects and Hermes at it |
 | [dashboard/README.md](dashboard/README.md) | Dashboard: build, develop, API reference |

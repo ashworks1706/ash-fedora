@@ -105,7 +105,7 @@ RowLayout {
         Layout.bottomMargin: 4
         onClicked: {
             GlobalStates.overviewOpen = false;
-            Hyprland.dispatch("global quickshell:regionSearch")
+            Hyprland.dispatch(`hl.dsp.global("quickshell:regionSearch")`)
         }
         text: "image_search"
         StyledToolTip {

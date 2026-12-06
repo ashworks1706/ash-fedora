@@ -1,0 +1,40 @@
+# ExcaliDash backend: the API and the SQLite database of every drawing. See excalidash.pod.
+# Log: journalctl --user -u excalidash-backend
+[Unit]
+Description=ExcaliDash backend (saved drawings)
+
+[Container]
+ContainerName=excalidash-backend
+Pod=excalidash.pod
+# Pinned: update both images to the same new version together (docs/REMOTE.md, "ExcaliDash").
+Image=mirror.gcr.io/zimengxiong/excalidash-backend:0.7.0
+RunInit=true
+Volume=excalidash-data:/app/prisma
+Volume=excalidash-backups:/app/backups:U
+Environment=DATABASE_PROVIDER=sqlite
+Environment=DATABASE_URL=file:/app/prisma/dev.db
+Environment=PORT=8000
+Environment=NODE_ENV=production
+# No sign-in: one shared workspace. Safe only because the tailnet is the only way in
+# (your Tailscale devices); never put this port on the internet.
+Environment=AUTH_MODE=disabled
+# Allowed page origins. tailnet-ports hands requests to the app with Origin rewritten to
+# http://localhost:8449, so that one is needed too (only the laptop itself can send it).
+Environment=FRONTEND_URL=https://__TS_HOST__:8449,http://localhost:8449
+Environment=TRUST_PROXY=false
+# HTTPS ends at tailscale serve; the backend itself only sees plain HTTP from the frontend.
+Environment=ENFORCE_HTTPS_REDIRECT=false
+Environment=SNAPSHOT_RETENTION_DAYS=30
+Environment=FILE_UPLOAD_MAX_MB=100
+# Quoted: the spaces would otherwise split it, and a bare * copies every host variable in.
+Environment="BACKUP_SCHEDULE=0 0 4 * * *"
+Environment=BACKUP_DIR=/app/backups
+Environment=BACKUP_RETENTION_DAYS=14
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target
